@@ -1,5 +1,9 @@
 # Grill to Spec · SCP v3.8 / Harness
 
+## DMYZ V4.0｜统一工程启动入口
+
+收到 **DMYZ** 或其快捷全文，先读 [DMYZ.md](DMYZ.md) 识别当前角色，而不是每次都从头Grill。工程基础继续使用SCP v3.8；新增执行补充：[工程与验收](docs/DMYZ_ENGINEERING.md)、[施工指令 V1.2](docs/CONSTRUCTION_INSTRUCTION.md)、[能力分级与智能调度 V1.0](docs/AI_CAPABILITY_ROUTING.md)。用户可只保存一份快捷提示词；各执行端按需加载对应规则。机器契约仍为3.8，具体资源配置由授权私仓管理；不因文档提交宣称调度系统已实现。
+
 **Grill → Converge → Spec → Architecture → Project Roadmap → Phase → Plan → Tasks → SCP Gate**
 
 一个面向 AI 开发的需求澄清与持续交付方法：先把需求问清楚，再形成可开发、可验收、可交接、可持续推进的施工体系。
