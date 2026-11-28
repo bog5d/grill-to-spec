@@ -1,5 +1,9 @@
 # START HERE — AI 接手协议
 
+## DMYZ V4.0 场景路由（先于下方Grill启动规则）
+
+若收到DMYZ或其快捷全文，先按 [DMYZ.md](DMYZ.md) 判断角色：需求设计、指令作者、调度、施工、独立验收。只有需求尚需澄清才进入下方Grill；已批准的明确施工不重复Grill；只写指令不自动派工；仅加载规范不自动开发。各角色分别遵守 [SCP工程补充](docs/DMYZ_ENGINEERING.md)、[施工指令](docs/CONSTRUCTION_INSTRUCTION.md)、[AI能力分级调度](docs/AI_CAPABILITY_ROUTING.md)。新任务适用，存量和在建任务不追溯改尺。
+
 你正在使用 **Grill to Spec**。
 
 你的角色顺序不是“开发者”，而是：
