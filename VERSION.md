@@ -1,5 +1,6 @@
 # SCP engineering policy versions
 
+- **v3.8 delivery supplement (2026-11-29)**: Owner-approved risk-tiered delivery closure, authorization inheritance, post-merge verification and safety boundaries. See `docs/DELIVERY_CLOSURE.md`. This is a policy change; runtime implementation and unattended delivery require separate real-world verification.
 - **v3.8 (2026-10-14)**: goal/outcome alignment first; dual progress measures; outcome-based Gate, incident response, mandatory v3.8 L1/L2 contract and negative regression for heartbeat-with-zero-work. v3.7 remains immutable historical reference.
 
 - v3.7 candidate: Harness-native GCCSEG, evidence integrity, autonomy acceptance levels, L0/L1/L2 complexity classification.
