@@ -18,3 +18,15 @@ A 可绕过普通模板完成更优方案；B 权限/隐私/金额/外发仍阻�
 ## 状态边界
 
 此分支当前是文档候选。文档更新、CI、独立语义验收、真实业务验证、下游接线、合并和跨端生效分别报告。Issue #14 在所有适用层验收及配套引用回读前保持开放。
+
+## 2026-12-01 配套候选与验证状态
+
+| 仓库 | 候选/待办 | 验证状态 |
+|---|---|---|
+| 中央规范 | [PR #15](https://github.com/bog5d/grill-to-spec/pull/15) | SCP Harness Gate CI PASS；独立语义审查、合并及回读 UNKNOWN |
+| 司仓 | [PR #438](https://github.com/bog5d/cangjie-gm/pull/438)，[运行时派发Issue #437](https://github.com/bog5d/cangjie-gm/issues/437) | 安全检查 PASS；全仓pr-check FAIL，日志显示基准夹具压缩率、仓库样本数及文档引用断言失败；改动仅触及入口/说明文档，未触及报错生产模块，但未做main同SHA基线差分；认知能力路由运行时仍未实现 |
+| 全局Skills | [PR #33](https://github.com/bog5d/bog-global-skills/pull/33) | 无CI运行；独立审查、发布、隐私复核及跨端加载 UNKNOWN |
+| BP Factory | [PR #37](https://github.com/bog5d/bp-factory/pull/37)，[运行时路由Issue #36](https://github.com/bog5d/bp-factory/issues/36) | 测试失败：test_legacy_provenance.test_imported_copies 中锁定的源blob SHA与当前对象不符；该测试在文档PR全仓CI触发，未做main同SHA基线差分。真实商业案例基线和自适应路由仍 UNKNOWN/未实现 |
+| 史官入口 | [PR #176](https://github.com/bog5d/Cangjie_OBS_Notes/pull/176) | 首轮链接校验发现空格编码和版本天花板误报，已在候选分支改用中性文件名与中性入口文字；修复后的CI等待回跑。仓库验证、跨端加载与独立审查 UNKNOWN |
+
+以上均为未合入草稿。机器检查结果仅覆盖对应工具实际执行的检查；没有真实业务裸模型对照，不能宣称业务增益或制度跨端生效。Issue #14继续开放。
