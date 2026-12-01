@@ -1,3 +1,4 @@
+- **DMYZ V4.1 / model capability preservation (2026-12-01 candidate)**: candidate in PR linked to Issue #14. Clarifies deterministic-rule scope, optional modules, baseline comparison and stop decisions. Not effective on main until independently reviewed and merged. See [policy](docs/MODEL_CAPABILITY_PRESERVATION.md), [ledger](docs/ISSUE-14-RECONCILIATION.md) and [DMYZ](DMYZ.md).
 # SCP engineering policy versions
 
 - **v3.8 delivery supplement (2026-11-29)**: Owner-approved risk-tiered delivery closure, authorization inheritance, post-merge verification and safety boundaries. See `docs/DELIVERY_CLOSURE.md`. This is a policy change; runtime implementation and unattended delivery require separate real-world verification.
