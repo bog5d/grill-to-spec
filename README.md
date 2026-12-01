@@ -1,6 +1,6 @@
 # Grill to Spec · SCP v3.8 / Harness
 
-> 模型能力保护与反降级：[`docs/MODEL_CAPABILITY_PRESERVATION.md`](docs/MODEL_CAPABILITY_PRESERVATION.md)。统一入口：[`DMYZ.md`](DMYZ.md)（V4.1）。认知判断可绕过可选模块；确定性、安全和授权底线不变。
+> 模型能力保护与反降级：[`docs/MODEL_CAPABILITY_PRESERVATION.md`](docs/MODEL_CAPABILITY_PRESERVATION.md)。统一入口：[`DMYZ.md`](DMYZ.md)（V4.2 候选）。认知判断可绕过可选模块；确定性、安全和授权底线不变。
 
 **Grill → Converge → Spec → Architecture → Project Roadmap → Phase → Plan → Tasks → SCP Gate**
 
