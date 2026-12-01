@@ -54,6 +54,11 @@ AI 开发常见两类失败：
 - `examples/`：真实案例
 - `HANDOFF.md`：方法论仓交接
 
+## 能力增强与反降级
+
+- **[模型能力增强与反降级原则](docs/MODEL_CAPABILITY.md)**：约束分层、模型自主权、业务基线及收益停止规则。
+- DMYZ V4.1 用户启动指令：`templates/DMYZ_V4.1.md`。
+
 ## 当前版本
 
 V0.2-dogfood — 第一真实案例：`仓颉 Teams Channel`。
