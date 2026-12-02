@@ -1,5 +1,7 @@
 # SCP v3.8｜可靠·复用·迁移·AI稳定·积木黑盒化·Harness原生
 
+> **DMYZ V4.0 入口及执行补充：** [DMYZ.md](DMYZ.md) · [工程与验收](docs/DMYZ_ENGINEERING.md) · [施工指令](docs/CONSTRUCTION_INSTRUCTION.md) · [AI能力分级与调度](docs/AI_CAPABILITY_ROUTING.md)。原有工程纪律、GCCSEG 3.8 契约、风险和Gate保持有效；能力分级采用C0–C3，与工程L0–L2区分。新增规则仅随其合入默认分支后适用新任务，不追溯改变既有任务的验收尺子。
+
 > 本文件是工程原则的权威版本。GCCSEG 是本仓自定义框架，并非外部行业标准。小任务按风险分级；有状态、长时、多执行器或可恢复需求的工程必须使用完整 Harness。详细规范见 `HARNESS.md`，机器检查见 `contracts/` 与 `scripts/`。
 
 ## 目标与适用

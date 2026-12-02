@@ -1,5 +1,7 @@
 # Harness / GCCSEG 强制设计契约
 
+> DMYZ V4.0 使用现有Harness，不新增第二个运行控制面。模型能力C0–C3与本文件工程等级L0–L2相互独立；派工、升级、接棒及其独立验证见 [AI能力分级与调度](docs/AI_CAPABILITY_ROUTING.md)，指令与回执见 [施工指令](docs/CONSTRUCTION_INSTRUCTION.md) 和 [工程与验收](docs/DMYZ_ENGINEERING.md)。现有GCCSEG 3.8结构校验不变。
+
 ## 分级
 - L0 轻量：单文件、小修复、无异步持久状态、低风险。只要求目标、变更范围、回归和安全；无需创建独立 Harness。
 - L1 工程：跨模块、多人/多 Agent 或可发布功能。必须声明 GCCSEG，复用项目已有状态/Evidence/Gate。
