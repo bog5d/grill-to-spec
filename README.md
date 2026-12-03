@@ -1,5 +1,7 @@
 # Grill to Spec · SCP v3.8 / Harness
 
+> 模型能力保护与反降级：[`docs/MODEL_CAPABILITY_PRESERVATION.md`](docs/MODEL_CAPABILITY_PRESERVATION.md)。统一入口：[`DMYZ.md`](DMYZ.md)（V4.2 候选）。认知判断可绕过可选模块；确定性、安全和授权底线不变。
+
 **Grill → Converge → Spec → Architecture → Project Roadmap → Phase → Plan → Tasks → SCP Gate**
 
 一个面向 AI 开发的需求澄清与持续交付方法：先把需求问清楚，再形成可开发、可验收、可交接、可持续推进的施工体系。
