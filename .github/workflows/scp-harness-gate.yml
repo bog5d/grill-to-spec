@@ -11,7 +11,10 @@ on:
       - "docs/INCIDENT-20261014-GM-GOAL-DRIFT.md"
       - "GCCSEG.md"
       - "contracts/**"
-      - "scripts/check_gccseg.py"
+      - "scripts/**"
+      - "tests/**"
+      - "docs/GOAL_LOCK_V1.md"
+      - "templates/GOAL_LOCK_CONTRACT.md"
       - "tests/test_check_gccseg.py"
       - "examples/gccseg/**"
       - ".github/workflows/scp-harness-gate.yml"
@@ -25,7 +28,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Structural gate tests
-        run: python -m unittest discover -s tests -p test_check_gccseg.py -v
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Valid fixture must pass
         run: python scripts/check_gccseg.py examples/gccseg/valid.json
       - name: V3.8 positive goal contract must pass
