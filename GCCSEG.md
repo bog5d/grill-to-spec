@@ -19,3 +19,6 @@ v3.8 新增：L1/L2 的 Goal 必须有可观察终局、现状基线、工作项
 - 最大失败场景是什么
 
 缺 P0 信息时继续 Grill；只剩 P1/P2 时进入 Converge。
+
+## 目标不变量与能力继承（P0补充）
+Goal：原意、不变量和禁止替代；Context：原始来源、批准基线与变化；Capability：指定资产、版本和必须保留的已验证能力；State：偏移阻断及最小恢复；Evidence：实际调用链、同基线对照和负例；Gate：独立复核及受保护基线校验。适用时依 [V1.0伴随结构检查](docs/GOAL_INVARIANT_INHERITANCE.md) 执行，不改变3.8旧Schema，也不把结构PASS冒充语义PASS。
