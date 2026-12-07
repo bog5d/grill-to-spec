@@ -10,3 +10,6 @@
 The default branch is the published entry after review. Production consumers should pin a commit SHA or tag for repeatability. This repository's CI checks structural fixtures only; downstream projects must integrate the gate themselves. A passing structural gate does not establish semantic correctness or unattended execution.
 
 - **SCP v3.8 / 目标不变量与能力继承 V1.0 (2026-12-07 candidate)**: new P0 incident and backward-compatible companion gate; independent review and merge required, downstream real execution proof separate. See `docs/GOAL_INVARIANT_INHERITANCE.md` and `docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md`.
+
+
+- SCP v3.8 / 六层目标锁定 V1.0 candidate: additive companion check, twelve-section contract and regression tests; independent review, merge and downstream proof required.
