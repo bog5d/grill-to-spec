@@ -129,8 +129,8 @@ def validate(braw, bhash, c, oraw, ohash, phase):
     disposition = c.get("disposition")
     if disposition not in ("CONTINUE","CORRECT","REVIEW","STOP_REPLAN","BLOCKED","COMPLETE"):
         errors.append("invalid disposition")
-    if disposition == "BLOCKED" and not nonempty(c.get("wait_ref")):
-        errors.append("blocked requires recovery reference")
+    if disposition == "BLOCKED" and (not nonempty(c.get("wait_ref")) or c.get("wait_ref") != o.get("verified_wait_ref")):
+        errors.append("blocked requires independently verified recovery reference")
     if disposition == "CONTINUE" and c.get("next_work_id") not in work:
         errors.append("next work not authorized")
     if disposition in ("CORRECT","REVIEW","STOP_REPLAN") and not nonempty(c.get("correction_ref")):
@@ -142,8 +142,15 @@ def validate(braw, bhash, c, oraw, ohash, phase):
                 if disposition not in choices:
                     errors.append("stagnation requires bounded correction")
                 break
-    if phase == "dispatch" and disposition != "CONTINUE":
-        errors.append("dispatch requires authorized next work; resolve correction/block first")
+    if phase == "dispatch":
+        approved = o.get("dispatchable_work_ids")
+        next_id = c.get("next_work_id")
+        if not ids(approved) or not set(approved).issubset(work) or not nonempty(next_id) or next_id not in approved:
+            errors.append("dispatch requires independently authorized next work")
+        if disposition not in ("CONTINUE","CORRECT","REVIEW","STOP_REPLAN"):
+            errors.append("blocked/completed task cannot dispatch")
+        if disposition in ("CORRECT","REVIEW","STOP_REPLAN") and c.get("correction_ref") != o.get("approved_correction_ref"):
+            errors.append("corrective dispatch requires independently approved bounded action")
     if phase == "complete" or disposition == "COMPLETE":
         if phase != "complete" or disposition != "COMPLETE" or passed != set(req) or o.get("delivery_status") != "PASS":
             errors.append("completion requires all real evidence and delivery gate")

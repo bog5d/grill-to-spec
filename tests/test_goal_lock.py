@@ -9,7 +9,7 @@ class GoalLockTest(unittest.TestCase):
         self.raw=json.dumps(self.b).encode()
         self.hash=digest(self.raw)
         self.c={"version":1,"task_id":"T","baseline_sha256":self.hash,"work":[{"id":"WP1","requirements":["R1","R2"],"action":"fix","reuse_ref":"reuse","stop_condition":"pass","forbidden":"expand"}],"next_work_id":"WP1","disposition":"CONTINUE"}
-        self.o={"version":1,"task_id":"T","baseline_sha256":self.hash,"sha":"a"*40,"author":"worker","reviewer":"reviewer","dependencies":[{"id":"T","owner":"dispatcher","waits_for":[]}],"rounds":[],"evidence":[],"delivery_status":"UNKNOWN"}
+        self.o={"version":1,"task_id":"T","baseline_sha256":self.hash,"sha":"a"*40,"author":"worker","reviewer":"reviewer","dependencies":[{"id":"T","owner":"dispatcher","waits_for":[]}],"rounds":[],"evidence":[],"delivery_status":"UNKNOWN","dispatchable_work_ids":["WP1"]}
     def check(self,phase="plan",raw=None,h=None,oh=None):
         o=json.dumps(self.o).encode()
         return validate(self.raw if raw is None else raw,self.hash if h is None else h,self.c,o,digest(o) if oh is None else oh,phase)
@@ -65,6 +65,17 @@ class GoalLockTest(unittest.TestCase):
         self.assertTrue(self.check())
         self.c.update(disposition="CORRECT",correction_ref="bounded repair")
         self.assertEqual(self.check("review"),[])
+        self.assertTrue(self.check("dispatch"))
+        self.o["approved_correction_ref"]="bounded repair"
+        self.assertEqual(self.check("dispatch"),[])
+    def test_unapproved_dispatch(self):
+        self.o["dispatchable_work_ids"]=[]
+        self.assertTrue(self.check("dispatch"))
+    def test_fake_wait(self):
+        self.c.update(disposition="BLOCKED",wait_ref="made up")
+        self.assertTrue(self.check())
+        self.o["verified_wait_ref"]="made up"
+        self.assertEqual(self.check(),[])
         self.assertTrue(self.check("dispatch"))
     def test_five_stagnant(self):
         self.o["rounds"]=[{"id":str(i),"kind":"EFFECTIVE","new_evidence_refs":[]} for i in range(5)]

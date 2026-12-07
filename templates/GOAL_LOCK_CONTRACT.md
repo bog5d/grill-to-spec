@@ -26,8 +26,8 @@ requirements 每项均必须验收；权重是原冻结分母的映射（原契�
 ```
 独立观察（reviewed.json，由既有独立 Gate 生成并在候选外固定摘要）：
 ```json
-{"version":1,"task_id":"EXAMPLE","baseline_sha256":"<trusted digest>","sha":"<observed current 40 hex SHA>","author":"builder","reviewer":"independent-reviewer","dependencies":[{"id":"EXAMPLE","owner":"existing dispatcher","waits_for":[]}],"rounds":[],"evidence":[],"delivery_status":"UNKNOWN"}
+{"version":1,"task_id":"EXAMPLE","baseline_sha256":"<trusted digest>","sha":"<observed current 40 hex SHA>","author":"builder","reviewer":"independent-reviewer","dependencies":[{"id":"EXAMPLE","owner":"existing dispatcher","waits_for":[]}],"rounds":[],"evidence":[],"delivery_status":"UNKNOWN","dispatchable_work_ids":["WP1"]}
 ```
-每条 evidence: requirement_id、subject_id（同任务）、sha（当前）、environment（冻结值）、result（PASS/FAIL/UNKNOWN）、positive_ref、negative_ref、negative_result=REJECTED、observed_at（带时区）、reviewer（同独立观察者）。引用必须由独立方实际读取，真实数据及运行凭证留授权仓。历史 rounds 按真实顺序独立记录，每项 id、kind=EFFECTIVE/WAIT/POLL、new_evidence_refs（经核实且不可重复）。依赖图使用司仓完整相关视图，引用节点须存在；不完整先 UNKNOWN。处置 disposition=CONTINUE/CORRECT/REVIEW/STOP_REPLAN/BLOCKED/COMPLETE；等待需 wait_ref。独立方在真实交付后才将 delivery_status 写 PASS。complete 阶段所有需求证据 PASS，不能由结构通过直接写项目完成。
+每条 evidence: requirement_id、subject_id（同任务）、sha（当前）、environment（冻结值）、result（PASS/FAIL/UNKNOWN）、positive_ref、negative_ref、negative_result=REJECTED、observed_at（带时区）、reviewer（同独立观察者）。引用必须由独立方实际读取，真实数据及运行凭证留授权仓。历史 rounds 按真实顺序独立记录，每项 id、kind=EFFECTIVE/WAIT/POLL、new_evidence_refs（经核实且不可重复）。依赖图使用司仓完整相关视图，引用节点须存在；不完整先 UNKNOWN。处置 disposition=CONTINUE/CORRECT/REVIEW/STOP_REPLAN/BLOCKED/COMPLETE；等待需 wait_ref 与独立观察 verified_wait_ref 一致。派工时独立观察必须列出 dispatchable_work_ids（受现有租约、依赖和范围约束的可派 WP），纠偏派工还需 approved_correction_ref 与候选 correction_ref 相等。禁止无证据等待或阻断合法纠偏。独立方在真实交付后才将 delivery_status 写 PASS。complete 阶段所有需求证据 PASS，不能由结构通过直接写项目完成。
 
 变更申请复用现有 Issue/PR：原目标、变更原因、受影响ID、代价、替代方案、风险、回滚、Owner批准和独立复核。审批前保留旧摘要，审批后版本化新基线。任何既有资产继承要求继续执行专门硬门。
