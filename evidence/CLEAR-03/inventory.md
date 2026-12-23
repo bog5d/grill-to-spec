@@ -1,6 +1,6 @@
 # CLEAR-03 · 存量资产完整盘点与逐项裁定（inventory）
 
-- 事件 ID：`bog5d/cangjie-gm#498:CLEAR-03@2026-12-23`
+- 事件 ID：`bog5d/cangjie-gm#497:CLEAR-03@2026-12-23`（权威载体 #497；#498 已 closed，不再作为事件载体）
 - 责任仓（唯一写者）：`bog5d/grill-to-spec`｜本席工作树（仓内相对定位）：`gm-wt/clear-03`（分支 `feat/CLEAR-03`）
 - 基线 SHA：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（= `origin/main` HEAD，`ls-remote` 与 API 双回读一致）
 - 候选 SHA（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（集成提交，PR#18 内）
@@ -24,7 +24,7 @@
 | PR 总数（open+closed，快照时点 2026-12-23） | **16** | `raw/prs_all.json`（实测长度 16，编号 #1–#13、#15–#17；**不含 #14**，#14 是 issue 不是 PR） |
 | 另：快照后由本专项新开的 PR | +1（本 PR #18 自身） | `gh api repos/bog5d/grill-to-spec/pulls/18` ⇒ 快照后新增，故「快照时点 16 + 本 PR 1 = 现状 17」 |
 | open PR（快照时点） | 6（#9 #11 #12 #15 #16 #17） | `raw/prs_all.json` |
-| 分支总数（不含 main 远端副本） | 19 | `raw/branches_all.json` |
+| 分支总数（快照时点 `raw/branches_all.json` 实测） | **18** | `raw/branches_all.json`（实测长度 18；**含 `main`**，**不含** `feat/CLEAR-03` —— 该分支是快照之后才推送的） |
 | 开放 issue | 1（#14 `DMYZ V4.1 配套治理：模型能力增强与工程反降级`） | `raw/issue14.json` |
 | GitHub Releases / Tags | 0 / 0 | `raw/releases_tags.txt` |
 | 发行线定义 | 本仓无发布物；正式发行线 = `main` 分支 + `VERSION.md` 索引 | `raw/releases_tags.txt`、仓库根 `ls` |
@@ -52,7 +52,7 @@
 
 | PR#18 `中央开发规范：存量资产盘点与继承裁定证据（送 Dot 独立监理）` | .../pull/18 | **open**（未合并） | 见 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` | main（= 基线 `1e704153…`） | 无 | — | **B** | **本专项自身交付 PR**：盘点 + 继承裁定 + 集成验证 + 证据集。阻塞点：①改动面含集成自 PR#15/#16/#17 的规范正文与 CI workflow（归属见 `change_surface_attribution.md`），其中 CI 改动属受保护路径需 Owner 授权；②缺 Dot 独立签署；③缺合并授权条目。最小解法：Dot 按当前 head 签署 → Owner 出授权 → 合入。所需授权：Dot + Owner |
 
-## 2. 分支逐项裁定（19/19 全覆盖，含无 PR 分支）
+## 2. 分支逐项裁定（快照时点 18/18 全覆盖，含无 PR 分支；`feat/CLEAR-03` 为快照后新增，另列于本节末）
 
 | 分支 | 远端 | head SHA | 归属 | 是否被完整继承 | 裁定 | 依据 |
 |---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@
 | `policy/cross-device-agent-dispatch-20261108` | ... | `d5025fb3e82f232e1c3190da0211ed7c9f019509` | PR#11 未合并分支 | 否 | **B** | 与 PR#11 同源，纳入后续清偿动作（不在本专项候选范围） |
 | `policy/model-capability-no-degradation-20261201` | ... | `178d384af98de791af76e5056116f21c759a758f` | **无 PR 的独立分支**（V4.2/模型能力候选另一支） | 否（与 PR#15 主题重叠但文件不同：`docs/MODEL_CAPABILITY.md` vs `docs/MODEL_CAPABILITY_PRESERVATION.md`；与 main 已分叉 ahead 9 / behind 16） | **D** | 阻塞点：无 PR、无独立评审、与 PR#15 取舍未裁定；最小解法：Owner 裁定「以 PR#15 为主、此分支仅取差异」并建立 PR 后再合入，或明确封存；所需授权：Owner |
 | `docs/independent-supervisor-v0.1-20261015` | ... | `4304552d4c0e79f223546775833d699d7500a4a6` | PR#9 未合并分支 | 否 | **D** | 同 PR#9 |
-| `feat/CLEAR-03`（本席候选分支，**已推送为 PR#18**） | 远端 | `96af2f63e7af7dae24be257585dfbcf4023714a1`（代码候选；PR head 见 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha`） | 本轮集成候选 | — | **B** | 有价值未交付：已完成继承裁定 + 集成 + 测试 + 安全门禁；待独立评审与授权合入 main |
+| `feat/CLEAR-03`（本席候选分支，**已推送为 PR#18**） | 远端 | 代码候选 `96af2f63e7af7dae24be257585dfbcf4023714a1`；**远端分支 head 以 `gh api repos/bog5d/grill-to-spec/branches/feat/CLEAR-03 -q .commit.sha` 回读为准**（随本轮修订推进） | 本轮集成候选 | — | **B** | 有价值未交付：已完成继承裁定 + 集成 + 测试 + 安全门禁；待独立评审与授权合入 main |
 
 ## 3. Issue 逐项裁定（1/1）
 
@@ -94,5 +94,5 @@
 ## 5. 覆盖率自检
 
 - 目标清单（任务书点名 4 条：PR#12/#15/#16/#17）：**4/4 有裁定行**，均带远端链接 + SHA。
-- §2 补查四类漏项：PR **16/16**（快照时点 `raw/prs_all.json` 实测长度 16；PR#18 为快照后新开，另列 §1 末行）、分支 19/19、issue 1/1 全部有裁定行 → **覆盖率 37/37 = 100%**（16 PR + 19 分支 + 1 issue = 36 项快照资产，加 PR#18 自身 1 行 = 37 行裁定）。
+- §2 补查四类漏项：PR **16/16**（快照时点 `raw/prs_all.json` 实测长度 16；PR#18 为快照后新开，另列 §1 末行）、分支 **18/18**（快照时点 `raw/branches_all.json` 实测长度 18，**含 main**；`feat/CLEAR-03` 为快照后推送，另列 §2 末行）、issue 1/1 全部有裁定行 → **覆盖率 37/37 = 100%**（16 PR + 18 分支 + 1 issue = **35** 项快照资产，加 PR#18 与 `feat/CLEAR-03` 两行 = 37 行裁定）。
 - 无 E（无继续维护价值）资产：本仓 19 条分支中 17 条为已合并分支或正在推进的候选分支，均有可执行路径；按规则**不删仓、不删分支**，仅给封存建议（见 §2 `policy/model-capability-no-degradation-20261201` 行）。

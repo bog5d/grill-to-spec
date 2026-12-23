@@ -9,14 +9,14 @@
 未合并任何历史 PR，未改 main/下游仓/生产/名册/台账/CI 生效配置」。
 
 **该表述与本 PR 的实际 diff 不一致，属事实错误，现予更正。** 实际改动面（`gh api pulls/18/files`
-共 52 个文件）由三类组成，逐类归属如下。
+共 53 个文件，含本归属说明文件自身）由三类组成，逐类归属如下。
 
 ### 1.1 规范正文与配套脚本/测试（继承自本仓既有 PR 链，非本专项新写）
 
 | 改动文件 | 来源 commit | 来源 PR | 说明 |
 |---|---|---|---|
 | `DMYZ.md` / `GCCSEG.md` / `HARNESS.md` / `README.md` / `SCP-v3.8.md` / `SPEC_LIFECYCLE.md` / `START_HERE.md` / `VERSION.md` / `docs/AI_CAPABILITY_ROUTING.md` / `docs/CONSTRUCTION_INSTRUCTION.md` / `docs/DMYZ_ENGINEERING.md` / `docs/ADOPTION.md` / `docs/BLACKBOX_SEALING.md` / `docs/GOAL_INVARIANT_INHERITANCE.md` / `docs/GOAL_LOCK_V1.md` / `docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md` / `docs/ISSUE-14-RECONCILIATION.md` / `docs/MODEL_CAPABILITY_PRESERVATION.md` | `0ea322569ee7`（PR#16 集成） / `1bf4def2e05f`（PR#17 集成） / `4c68dc5c2883`（PR#15 冲突解为条款并集） | #16 / #17 / #15 | 这些是本仓**既有开放 PR 的内容**，本专项按任务书「继承裁定」要求把它们**集成到候选分支**做等价性验证，**不是新写规范**。 |
-| `scripts/check_goal_invariants.py` / `scripts/check_goal_lock.py` / `scripts/check_gccseg.py` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。 |
+| `scripts/check_goal_invariants.py` / `scripts/check_goal_lock.py` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。**`scripts/check_gccseg.py` 不在此列**（见 §1.3）。 |
 | `tests/test_goal_lock.py` / `tests/test_check_gccseg.py` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。 |
 | `templates/ACCEPTANCE.md` / `templates/GOAL_LOCK_CONTRACT.md` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。 |
 | `.github/workflows/scp-harness-gate.yml`（+5/−2） | `1bf4def2e05f` | #17 | 随父 PR 集成。**本专项未新增任何 CI 规则**，但该文件确实在本 PR 的改动面内 ⇒ 旧正文「未改 CI 生效配置」表述不成立，此处更正。 |
@@ -31,7 +31,16 @@
 
 | 改动 | commit | 说明 |
 |---|---|---|
-| `SPEC_LIFECYCLE.md` + `scripts/check_gccseg.py` 指向伴随检查器的入口补齐（+22/−1） | `96af2f63e7af` | 集成后发现 `SPEC_LIFECYCLE.md` 与 `check_gccseg.py` 引用了随父 PR 一并集成、但入口文档未指向的伴随检查器 ⇒ 本专项补了这条**指针缺口**（把已存在的检查器接进入口）。这是本专项唯一的规范正文/脚本改动，已在此如实登记。 |
+| `SPEC_LIFECYCLE.md`（+14/−0） | `96af2f63e7af` | 集成后发现 `SPEC_LIFECYCLE.md` 引用了随父 PR 一并集成、但入口文档未指向的伴随检查器 ⇒ 本专项补了这条**指针缺口**。 |
+| `scripts/check_gccseg.py`（+8/−1） | `96af2f63e7af` | 同上：让 `check_gccseg.py` 自身也指向伴随检查器（docstring 扩写为多行含原句）。 |
+
+★ **归属更正（2026-12-24 司仓，经独立复核席坐实）**：本专项上一版归属表把 `SPEC_LIFECYCLE.md` 与
+`scripts/check_gccseg.py` 列为「继承自 PR#15/#16/#17」，**该归属错误**。实测（`git rev-parse <sha>:<path>`）：
+`SPEC_LIFECYCLE.md` 的 blob 在 `1e704153`(main) / `58c57f6b` / `c465ff3d` / `24490114` / `4c68dc5`
+五个提交上**均等于 main 的 `2dabe1b8`**，直到 `96af2f63` 才变为 `5a9dbc0f`；
+`scripts/check_gccseg.py` 同理（`af715407` → `57de1b4e`）。
+且 `gh api pulls/15|16|17/files` 中**不含** `SPEC_LIFECYCLE.md`（PR#16 只含 `tests/test_check_gccseg.py`）。
+⇒ 这两个文件是**本专项自撰**，不是父 PR 继承。
 
 ## 2. 「未合并 / 未生效」口径（这部分原文成立，继续有效）
 
