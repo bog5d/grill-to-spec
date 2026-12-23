@@ -117,3 +117,94 @@ RUN A / RUN B 未重跑（其结论不受证据集规模变化影响：二者测
 ★ **维护纪律（本轮新增，防再次漂移）**：任何新增/删除 `evidence/CLEAR-03/**` 文件后，
 必须重跑 RUN C/RUN D 同款门禁并同步本文件与 `report.md` / `change_surface_attribution.md` 中的
 文件计数，否则「计数陈旧」将再次成为独立复核 FAIL 项（已连续第 6、7、8 轮出现同类缺陷）。
+★ **本轮已把该纪律从"人工同步"变为"可执行判据"**：新增 `evidence/CLEAR-03/tests/check_evidence_counts.py`
+（只读自检脚本），一条命令同时校验 ①证据集规模三方登记一致 ②PR 改动面计数与 `git diff` 一致
+③PR#2 四产物 blob 绑定 ④PR#2 演进链判定；退出码 1 即代表"下一轮独立复核必然再判 FAIL"。
+
+===== RUN E: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按新增自检脚本后实跑重生成 =====
+（新增 `evidence/CLEAR-03/tests/check_evidence_counts.py` 后证据集规模 28 → 29，故必须再跑一次门禁。）
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=5b15ea3…> -- evidence/ && git read-tree HEAD && git add evidence
+$ python3 /Users/mac/cangjie-gm/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 29,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 71,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN E 相对 RUN D：**staged_files 28→29、index_files 70→71**，其余字段逐字不变
+（status PASS / reasons [] / head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）。
+★ **当前 head 的证据集规模 = 29 个文件**（28 + 新增自检脚本 `tests/check_evidence_counts.py`），
+与门禁实跑 `staged_files=29` 逐字一致（index_files = 42 基线 + 29 证据）。
+★ 自检脚本实跑输出（本轮真实执行，非手写结论）：
+    $ python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+    [判据 1] 证据集规模实测 = 29 个文件
+    [判据 2] PR 改动面计数自洽
+    [判据 3] PR#2 四产物 blob 绑定
+    [判据 4] PR#2 四产物演进链
+  ⇒ 该脚本在本轮首次运行时**如实报出 5 项 FAIL**（计数 28/54 尚未同步到新增文件后的 29/55），
+  说明它**能真实检出漂移**（不是空跑恒绿）；本轮已按其报出的差额同步全部登记，第二次运行 PASS。
+
+===== RUN F: 证据层计数判据升级（哨兵化）后的自检口径确认（2026-12-24 司仓） =====
+★ 本段**不是**一次新的门禁实跑（证据集文件数未变，仍为 29 ⇒ RUN E 仍是最新实跑），
+而是记录**自检脚本判据 1 的口径修正**（不改门禁结论，只改"怎么读计数"）。
+
+【修正 1 · 假 FAIL 根因（实测）】
+旧版判据 1b 用正则从**散文**里抓计数（`实测 **N 个文件**` / `证据产物 N 文件`）：
+  ①正文实际写法是 `实测 **28** 个文件`（数字加粗、末尾无 `**`）⇒ 正则**抓不到**；
+  ②回落正则命中的是**历史 RUN C 的旧计数**（`本席证据产物 27 文件`）
+    ⇒ 把**历史叙述**当成"现状漂移"⇒ 脚本对自己的历史记录报 FAIL。
+实测：修正前该脚本报 `FAIL report.md 登记证据集计数 27 != 实测 29`（**假 FAIL**）。
+
+【修正 2 · 改法：机器可读哨兵 + 历史一致性判据】
+  ①`report.md` 与 `change_surface_attribution.md` 各带同一枚哨兵
+     `<!-- CLEAR-03-EVIDENCE-COUNT: 29 -->` ⇒ 脚本**只认哨兵**，不再从散文猜数字；
+  ②新增判据 1d：**证据层 RUN**（段头含 `evidence/CLEAR-03/**`）的实跑序列
+     `[27, 28, 29]` 须单调不减且末位 == 实测；
+     ★ 口径说明：RUN A（26 paths）与 RUN B（25 paths）测的是**代码候选面**
+     且 RUN B 刻意排除 `.github/` 改动 ⇒ 26 → 25 是**范围不同**、不是规模回退，
+     **不并入**证据层序列判单调（并入会把口径差异误判为漂移）；
+  ③新增判据 1e：散文里提到的每个历史门禁计数，都必须能在本文件里找到对应**实跑记录**
+     （⇒ 既防止"凭空数字"，又不再把历史旧计数误判为现状漂移）；
+  ④`change_surface_attribution.md` 的 PR 改动面计数**不再硬编码 head SHA**
+     （每推一次新提交 head 就变 ⇒ 硬编码必然陈旧，这正是第 4/6/7/8 轮同类缺陷的根因），
+     改为固定口径 `git diff --name-only 1e704153..HEAD` 的行数，由判据 2 每次机械复算。
+
+【反向测试（非空跑恒绿的实证）】
+  $ # 把 report.md 哨兵改成 28（模拟漂移）
+  $ python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e704153…
+    ⇒ FAIL  report.md 计数哨兵 28 != 实测 29          （exit=1）
+  $ # 还原哨兵为 29
+  $ python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e704153…
+    ⇒ 结论：PASS（全部计数与绑定自洽）                  （exit=0）
+★ 结论：脚本在**故意制造的漂移**下报 FAIL、在正确状态下报 PASS ⇒ 不是空跑恒绿。
+
+【本轮自检实跑输出（真实执行）】
+    [判据 1] 证据集规模实测 = 29 个文件
+      NOTE  security_gate.log staged_files=29 == 实测 29 ✔
+      NOTE  report.md 计数哨兵 29 == 实测 29 ✔
+      NOTE  change_surface_attribution.md 计数哨兵 29 == 实测 29 ✔
+      NOTE  security_gate.log 证据层实跑序列 [27, 28, 29] 单调不减且末位 == 实测 ✔
+      NOTE  散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔
+    [判据 2] PR 改动面计数自洽
+      NOTE  PR 改动面登记 55 == 实测 55 ✔
+    [判据 3] PR#2 四产物 blob 绑定
+      NOTE  inventory.md PR#2 四产物 blob 绑定 == 实测 ✔
+    [判据 4] PR#2 四产物演进链
+      NOTE  raw/pr2_blob_evolution.txt 演进链判定 == 实测 ✔
+    ⇒ 结论：PASS（全部计数与绑定自洽）  exit=0
+
+★ **证据集规模仍为 29 个文件**（本段只改已有文件的正文，未增删文件）
+⇒ RUN E 的 `staged_files=29` 仍是最新且有效的门禁实跑记录，**无需**重跑门禁。

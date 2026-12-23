@@ -5,13 +5,25 @@
 
 ## 1. PR 正文口径修订（以本文件为准，覆盖旧正文表述）
 
-旧正文写「本 PR 只含证据与裁定文档：`evidence/CLEAR-03/`（首次提交时点 26 份；**当前 head 实测 28 个文件**）—— **未改任何规范正文**，
+旧正文写「本 PR 只含证据与裁定文档：`evidence/CLEAR-03/`（首次提交时点 26 份；**当前 head 实测 29 个文件**）—— **未改任何规范正文**，
 未合并任何历史 PR，未改 main/下游仓/生产/名册/台账/CI 生效配置」。
 
 **该表述与本 PR 的实际 diff 不一致，属事实错误，现予更正。** 实际改动面（`gh api pulls/18/files`
-共 **54** 个文件，含本归属说明文件自身；计数以 `gh api repos/bog5d/grill-to-spec/pulls/18 --jq .changed_files`
-与 `git diff --shortstat 1e704153..<head>` 双回读为准 —— **54**，本轮 head `c69fa9c…` 较上一候选 `5e221fb…`
-新增 `evidence/CLEAR-03/raw/pr2_blob_evolution.txt` 一个文件）由三类组成，逐类归属如下。
+共 **55** 个文件，含本归属说明文件自身；计数以 `gh api repos/bog5d/grill-to-spec/pulls/18 --jq .changed_files`
+与 `git diff --shortstat 1e704153..<head>` 双回读为准 —— **55**（较上一候选 `88a885f…`
+新增 `evidence/CLEAR-03/tests/check_evidence_counts.py` 一个文件）由三类组成，逐类归属如下。
+
+<!-- CLEAR-03-EVIDENCE-COUNT: 29 -->
+
+> ★ **计数哨兵（机器可读）**：本文件用同一枚哨兵登记"证据集规模"（当前 = 29），
+> 证据层自检脚本 `tests/check_evidence_counts.py` 只认这枚哨兵 ⇒ 不会再把**历史 RUN 的旧计数**
+> 误判为现状漂移（实测：旧版正则把 RUN C 的「证据产物 27 文件」当现状 ⇒ 假 FAIL）。
+> ★ **PR 改动面计数 55 不硬编码 head SHA**：本 PR 每推一次新提交 head 就变 ⇒
+> 任何"本轮 head = <SHA>"的硬编码必然陈旧（此前第 4/6/7/8 轮复核的同类缺陷根因）。
+> 计数口径固定为 `git diff --name-only 1e704153..HEAD` 的行数：**只要不新增/删除文件就恒为 55**，
+> 由自检脚本判据 2 每次机械复算；head SHA 本身以
+> `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 实时回读为准。
+
 
 ### 1.1 规范正文与配套脚本/测试（继承自本仓既有 PR 链，非本专项新写）
 
@@ -28,7 +40,7 @@
 
 | 改动 | commit | 说明 |
 |---|---|---|
-| `evidence/CLEAR-03/**`（**当前 head 实测 28 个文件**；首次提交时点为 26 份原始证据 + 后续逐轮修订新增说明文件） | `be9bb3867a14` 及本 PR 后续 evidence 修订 commit | 本专项唯一自撰内容：存量盘点、继承裁定、下游引用取证、测试日志、安全门禁日志。 |
+| `evidence/CLEAR-03/**`（**当前 head 实测 29 个文件**；首次提交时点为 26 份原始证据 + 后续逐轮修订新增说明文件与自检脚本） | `be9bb3867a14` 及本 PR 后续 evidence 修订 commit | 本专项唯一自撰内容：存量盘点、继承裁定、下游引用取证、测试日志、安全门禁日志、计数自检脚本。 |
 
 ### 1.3 本专项自撰的 1 个非证据改动
 

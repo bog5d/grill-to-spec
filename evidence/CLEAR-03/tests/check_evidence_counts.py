@@ -70,6 +70,56 @@ PR2_SUCCESSORS = (3, 7, 10)
 FAILURES: list[str] = []
 NOTES: list[str] = []
 
+#: **机器可读计数哨兵**（2026-12-24 司仓）。
+#:
+#: 为什么加它：本脚本判据 1b 原先用正则从**散文**里抓计数
+#: （`实测 **N 个文件**` / `证据产物 N 文件`）。实测发现两个真缺陷：
+#:   ①正文实际写法是 `实测 **28** 个文件`（数字加粗、末尾无 `**`）⇒ 正则**抓不到**；
+#:   ②回落正则命中的是**历史 RUN 的旧计数**（RUN C 的「证据产物 27 文件」）⇒
+#:      把**历史叙述**当成「现状漂移」⇒ 脚本对自己的历史记录报 FAIL（假 FAIL）。
+#:
+#: 根因与前几轮同类：**计数靠"从散文里猜"**。修法 = 每个登记文件带同一枚
+#: **机器可读哨兵**，脚本只认哨兵；同时新增「历史一致性」判据：散文里提到的
+#: 每个历史门禁计数，都必须能在 `security_gate.log` 里找到对应的**实跑记录**
+#: （⇒ 既是真门禁记录，也不是凭空数字）。
+COUNT_MARKER = "CLEAR-03-EVIDENCE-COUNT"
+
+
+def read_marker(text: str) -> int | None:
+    """读机器可读计数哨兵 `<!-- CLEAR-03-EVIDENCE-COUNT: N -->`。"""
+    m = re.search(rf"<!--\s*{re.escape(COUNT_MARKER)}\s*:\s*(\d+)\s*-->", text)
+    return int(m.group(1)) if m else None
+
+
+def recorded_gate_counts(gate_log: str) -> list[int]:
+    """`security_gate.log` 里每一次门禁实跑的 `staged_files`（按出现顺序）。"""
+    return [int(x) for x in re.findall(r'"staged_files":\s*(\d+)', gate_log)]
+
+
+def evidence_layer_counts(gate_log: str) -> list[int]:
+    """**证据层 RUN**（段头含 `evidence/CLEAR-03/**`）的实跑计数序列。
+
+    RUN A / RUN B 测的是**代码候选面**（RUN B 刻意排除 `.github/` 改动）
+    ⇒ 它们的 `staged_files` 与证据集规模**不同口径**，不并入本序列。
+    """
+    out: list[int] = []
+    for block in re.split(r"(?m)^===== ", gate_log):
+        if not block.startswith("RUN ") or "evidence/CLEAR-03/**" not in block.split("\n", 1)[0]:
+            continue
+        m = re.search(r'"staged_files":\s*(\d+)', block)
+        if m:
+            out.append(int(m.group(1)))
+    return out
+
+
+def mentioned_counts(text: str) -> list[int]:
+    """散文中被提及的门禁计数（每一条都必须能在门禁日志里找到对应实跑记录）。"""
+    vals: list[int] = []
+    vals += [int(x) for x in re.findall(r'实测\s*\*\*(\d+)\s*个文件\*\*', text)]
+    vals += [int(x) for x in re.findall(r'证据产物\s*(\d+)\s*文件', text)]
+    vals += [int(x) for x in re.findall(r'staged_files=(\d+)', text)]
+    return vals
+
 
 def git(*args: str) -> str:
     r = subprocess.run(
@@ -127,29 +177,56 @@ def check_evidence_count() -> int | None:
         else:
             NOTES.append(f"security_gate.log staged_files={last} == 实测 {actual} ✔")
 
-    # 1b. report.md 登记的证据集计数（形如「实测 28 个文件」/「27 文件全 PASS」）
-    m = re.findall(r"实测\s*\*\*(\d+)\s*个文件\*\*", report_md)
-    if not m:
-        m = re.findall(r"证据产物\s*(\d+)\s*文件", report_md)
-    if not m:
-        fail("report.md 中找不到证据集计数登记")
+    # 1b. report.md 登记的证据集计数 —— **机器可读哨兵**（不再从散文里猜）
+    mv = read_marker(report_md)
+    if mv is None:
+        fail(
+            f"report.md 中找不到机器可读计数哨兵 "
+            f"<!-- {COUNT_MARKER}: N -->（旧版从散文正则抓计数 ⇒ 假 FAIL）"
+        )
+    elif mv != actual:
+        fail(f"report.md 计数哨兵 {mv} != 实测 {actual}")
     else:
-        for val in m:
-            if int(val) != actual:
-                fail(f"report.md 登记证据集计数 {val} != 实测 {actual}")
-        if not FAILURES:
-            NOTES.append(f"report.md 证据集计数 == 实测 {actual} ✔")
+        NOTES.append(f"report.md 计数哨兵 {mv} == 实测 {actual} ✔")
 
-    # 1c. change_surface_attribution.md 登记的证据集规模
-    m2 = re.findall(r"实测\s*(\d+)\s*个文件", attribution)
-    if not m2:
-        fail("change_surface_attribution.md 中找不到证据集规模登记")
+    # 1c. change_surface_attribution.md 登记的证据集规模 —— 同一枚哨兵
+    ma = read_marker(attribution)
+    if ma is None:
+        fail(
+            f"change_surface_attribution.md 中找不到机器可读计数哨兵 "
+            f"<!-- {COUNT_MARKER}: N -->"
+        )
+    elif ma != actual:
+        fail(f"change_surface_attribution.md 计数哨兵 {ma} != 实测 {actual}")
     else:
-        for val in m2:
-            if int(val) != actual:
-                fail(f"change_surface_attribution.md 登记证据集规模 {val} != 实测 {actual}")
-        if not FAILURES:
-            NOTES.append(f"change_surface_attribution.md 证据集规模 == 实测 {actual} ✔")
+        NOTES.append(f"change_surface_attribution.md 计数哨兵 {ma} == 实测 {actual} ✔")
+
+    # 1d. ★ 证据层实跑序列单调不减，且最后一次 == 实测
+    #     ★ 口径：只对**证据层 RUN**（段头含 `evidence/CLEAR-03/**`）判单调不减。
+    #     RUN A（whole candidate 26 paths）与 RUN B（candidate WITHOUT .github/ 25 paths）
+    #     测的是**代码候选面**且刻意排除 CI 改动 ⇒ 26 → 25 是**范围不同**，不是规模回退，
+    #     不能并入证据层序列判单调（否则会把口径差异误判为漂移）。
+    seq = evidence_layer_counts(gate_log)
+    for prev, cur in zip(seq, seq[1:]):
+        if cur < prev:
+            fail(f"security_gate.log 证据层实跑计数非单调不减：{prev} → {cur}")
+    if seq and seq[-1] != actual:
+        fail(f"security_gate.log 最后一次证据层实跑 staged_files={seq[-1]} != 实测 {actual}")
+    elif seq:
+        NOTES.append(f"security_gate.log 证据层实跑序列 {seq} 单调不减且末位 == 实测 ✔")
+
+    # 1e. ★ 散文里提到的每个历史门禁计数，都必须能在门禁日志里找到对应实跑记录
+    #     （⇒ 既防止"凭空数字"，又不再把历史 RUN 的旧计数误判为现状漂移）
+    known = set(recorded_gate_counts(gate_log))
+    for name, text in (("report.md", report_md), ("change_surface_attribution.md", attribution)):
+        for v in mentioned_counts(text):
+            if v not in known:
+                fail(
+                    f"{name} 提到门禁计数 {v}，但 security_gate.log 无对应实跑记录"
+                    f"（实跑记录集合 {sorted(known)}）"
+                )
+    if not FAILURES:
+        NOTES.append("散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔")
 
     return actual
 
@@ -197,7 +274,7 @@ def check_pr2_blob_binding() -> None:
         return
 
     for f in PR2_FILES:
-        short = real[f][:8]
+        short = (real[f] or "")[:8]
         # 形如 `README.md`=`60d64e0b…` / `README.md` `60d64e0b…`
         pat = re.compile(re.escape(f) + r"`?\s*=\s*`?" + re.escape(short))
         if not pat.search(pr2_line):
@@ -205,10 +282,10 @@ def check_pr2_blob_binding() -> None:
             wrong = [
                 other
                 for other in PR2_FILES
-                if other != f and real[other] and real[other][:8] in pr2_line
+                if other != f and real.get(other) and (real[other] or "")[:8] in pr2_line
             ]
             detail = (
-                f"（疑似错绑：{real[other][:8]} 属于 {other}）" if wrong else ""
+                f"（疑似错绑：{(real[wrong[0]] or '')[:8]} 属于 {wrong[0]}）" if wrong else ""
             )
             fail(
                 f"inventory.md PR#2 行未把 {f} 绑定到其实测 blob {short}{detail}"
