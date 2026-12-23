@@ -1,0 +1,43 @@
+test_heartbeat_only_cannot_claim_autonomous_100 (test_check_gccseg.TestGCCSEG.test_heartbeat_only_cannot_claim_autonomous_100) ... ok
+test_legacy_contract_blocked_when_v38_enforced (test_check_gccseg.TestGCCSEG.test_legacy_contract_blocked_when_v38_enforced) ... ok
+test_missing (test_check_gccseg.TestGCCSEG.test_missing) ... ok
+test_missing_target_link_rejected (test_check_gccseg.TestGCCSEG.test_missing_target_link_rejected) ... ok
+test_unverified_claim (test_check_gccseg.TestGCCSEG.test_unverified_claim) ... ok
+test_v38_outcome_contract (test_check_gccseg.TestGCCSEG.test_v38_outcome_contract) ... ok
+test_valid (test_check_gccseg.TestGCCSEG.test_valid) ... ok
+test_bypass_not_rejected (test_check_gccseg.TestGoalInvariants.test_bypass_not_rejected) ... ok
+test_direct_api_even_if_other_tests_green (test_check_gccseg.TestGoalInvariants.test_direct_api_even_if_other_tests_green) ... ok
+test_missing_or_duplicate_invariant (test_check_gccseg.TestGoalInvariants.test_missing_or_duplicate_invariant) ... ok
+test_removed_capability (test_check_gccseg.TestGoalInvariants.test_removed_capability) ... ok
+test_structural_positive (test_check_gccseg.TestGoalInvariants.test_structural_positive) ... ok
+test_unknown_review_or_missing_trace (test_check_gccseg.TestGoalInvariants.test_unknown_review_or_missing_trace) ... ok
+test_untrusted_baseline_rewrite (test_check_gccseg.TestGoalInvariants.test_untrusted_baseline_rewrite) ... ok
+test_author_self_approval (test_goal_lock.GoalLockTest.test_author_self_approval) ... ok
+test_changed_weight (test_goal_lock.GoalLockTest.test_changed_weight) ... ok
+test_completion (test_goal_lock.GoalLockTest.test_completion) ... ok
+test_cycle (test_goal_lock.GoalLockTest.test_cycle) ... ok
+test_deleted_requirement (test_goal_lock.GoalLockTest.test_deleted_requirement) ... ok
+test_fake_wait (test_goal_lock.GoalLockTest.test_fake_wait) ... ok
+test_five_stagnant (test_goal_lock.GoalLockTest.test_five_stagnant) ... ok
+test_missing_coverage (test_goal_lock.GoalLockTest.test_missing_coverage) ... ok
+test_missing_dependency (test_goal_lock.GoalLockTest.test_missing_dependency) ... ok
+test_missing_negative (test_goal_lock.GoalLockTest.test_missing_negative) ... ok
+test_missing_real_evidence (test_goal_lock.GoalLockTest.test_missing_real_evidence) ... ok
+test_no_delivery (test_goal_lock.GoalLockTest.test_no_delivery) ... ok
+test_old_sha (test_goal_lock.GoalLockTest.test_old_sha) ... ok
+test_orphan (test_goal_lock.GoalLockTest.test_orphan) ... ok
+test_plan_dispatch (test_goal_lock.GoalLockTest.test_plan_dispatch) ... ok
+test_poll_not_effective (test_goal_lock.GoalLockTest.test_poll_not_effective) ... ok
+test_repeated_evidence (test_goal_lock.GoalLockTest.test_repeated_evidence) ... ok
+test_simulated (test_goal_lock.GoalLockTest.test_simulated) ... ok
+test_two_stagnant (test_goal_lock.GoalLockTest.test_two_stagnant) ... ok
+test_unapproved_dispatch (test_goal_lock.GoalLockTest.test_unapproved_dispatch) ... ok
+test_unproven_prior (test_goal_lock.GoalLockTest.test_unproven_prior) ... ok
+test_untrusted_observation (test_goal_lock.GoalLockTest.test_untrusted_observation) ... ok
+test_wait_not_effective (test_goal_lock.GoalLockTest.test_wait_not_effective) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.003s
+
+OK
+exit=0

@@ -1,0 +1,67 @@
+# CLEAR-03 repository safety gate (candidate vs baseline) — 2026-12-23
+gate: cangjie-gm/tools/repository_safety_gate.py
+setup (scratch clone of the seat worktree, temporary, outside the deliverable):
+  git clone --no-hardlinks <seat worktree> <scratch> && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+  git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | git apply   # candidate content on top of baseline HEAD
+  git add -A
+
+===== RUN A: whole candidate (26 paths) =====
+{
+  "status": "BLOCKED",
+  "reasons": [
+    "PROTECTED_PATH"
+  ],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 26,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 55,
+    "out_of_scope": [],
+    "protected_touches": [
+      ".github/workflows/scp-harness-gate.yml"
+    ],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=2
+
+===== RUN B: candidate WITHOUT the .github/ (CI protected path) change =====
+$ git update-index --cacheinfo 100644,$(git rev-parse HEAD:.github/workflows/scp-harness-gate.yml),.github/workflows/scp-harness-gate.yml   # CI change left unstaged (out of authorised scope)
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 25,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 55,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+===== RUN C: seat evidence artifacts only (evidence/CLEAR-03/**) =====
+$ git read-tree HEAD   # clean index
+$ git add evidence
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 24,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 66,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0

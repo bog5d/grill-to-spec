@@ -1,0 +1,39 @@
+# CLEAR-03 · 施工报告（7 项固定一级分母，逐项 PASS/FAIL/UNKNOWN/BLOCKED）
+
+- 事件 ID：`bog5d/cangjie-gm#498:CLEAR-03@2026-12-23`
+- 专项：03/10 中央开发规范｜责任仓：`bog5d/grill-to-spec`（唯一写者）｜租约 owner：`her-m2-clear-03`
+- 基线 SHA：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（`origin/main` HEAD，`ls-remote` + API 双回读）
+- 候选 SHA（代码）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（分支 `feat/CLEAR-03`，**未推送、未合入 main**）
+- 证据提交 SHA：`evidence/CLEAR-03/**`（见本文件末尾「证据索引」）
+
+> 声明：本轮**没有合并任何 PR、没有推送候选分支、没有改动 main、没有改下游仓、没有改生产/名册/台账/CI 生效配置**。
+> 任务书 forbidden_scope 明确「禁止合并 PR」「禁止把未合并的规范候选冒充现行规范」，故本席把 PR#12/#15/#16/#17 裁定为「候选集成 + 未生效」，正式合入需授权席执行。
+
+## 逐项状态（分母固定 10/15/20/15/15/10/15 = 100）
+
+| # | 一级分母 | 状态 | 事实与证据 |
+|---|---|---|---|
+| 1 | 存量资产完整盘点（10） | **PASS** | 目标清单 PR#12/#15/#16/#17 全有裁定行；补查 PR 17/17、分支 19/19、issue 1/1（覆盖率 37/37）。→ `inventory.md`；事实源 `raw/prs_all.json`、`raw/branches_all.json`、`raw/issues_all.json`、`raw/blob_compare_pr12_pr15.txt`、`raw/merged_content_presence.txt` |
+| 2 | 代码集成与能力继承（15） | **PASS** | 继承矩阵每行有等价性证据（blob 逐字节比对 / 增删行 / patch SHA-256）；4 处冲突按**条款并集**解决，全量 diff 仅 4 行删除且逐行核对为同句改写或放宽，**无历史条款删减**。→ `inheritance.md`、`raw/diff_summary.txt`（26 files, +989/-4；patch sha256 `ddeceac2…`） |
+| 3 | 真实测试与安全验证（20） | **PASS（含 1 项 BLOCKED 子项，见下）** | 候选分支实跑 `python3.11 -m unittest discover -s tests -p 'test_*.py' -v` → **Ran 37 tests OK, exit=0**；基线 main `1e704153` 同法 → **Ran 7 tests OK, exit=0**（无新增失败）；三个伴随检查器实跑输出见 `tests/checkers_candidate_branch.log`。安全门禁（`cangjie-gm/tools/repository_safety_gate.py`）三次实跑：**RUN A exit=2 [PROTECTED_PATH]**（唯一阻塞＝PR#17 的 `.github/workflows/scp-harness-gate.yml`，属受保护路径，需 Owner 授权＝缺口 G2）、**RUN B exit=0**（除 CI 外的 25 个路径全 PASS）、**RUN C exit=0**（本席证据产物 24 文件全 PASS）。无凭据命中、无冲突、无越权。→ `tests/*.log`、`security_gate.log` |
+| 4 | 独立验收与签署（15） | **BLOCKED / UNKNOWN** | 本席**未自签**。候选尚未推送远端（任务书「不要自己 commit/push」，产物提交由司仓运行时统一执行）→ Dot 无法按 SHA 取证；且本会话不产生 Dot 签署。已按 §4 向汇总载体 `bog5d/cangjie-gm#498` 提交候选与证据索引（提交记录见下），等待 Dot 按精确候选 SHA `96af2f6` 出具签署。**所需授权对象：司仓运行时（推送候选）+ Dot（独立验收）** |
+| 5 | 正式合并（15） | **BLOCKED / UNKNOWN** | 本席无合并授权且 forbidden_scope 明令「禁止合并 PR」→ **未合并**。已按规则登记 UNKNOWN：目标分支 `main`（发行线）；所需授权：Owner/司仓授权席，在 Dot 独立签署后按「PR#16 → PR#17 改基 main → PR#15」顺序合规合并并回读（`ls-remote` + API 双回读 + 合后复测）。合并前 base SHA = `1e704153…`；合后回读与复测由授权席执行 |
+| 6 | 部署或正式发布（10） | **部分满足（正式合入未完成）** | 规范类资产的「正式合入」= 合入 `main`（本仓 releases=0、tags=0，发行线即 main + `VERSION.md` 索引）→ 因第 5 项 BLOCKED，**尚未正式合入**；「被权威入口实际引用」已达成且给出引用点行号：仓内 `SCP-v3.8.md:67/71/76`、`HARNESS.md:42/45/49`、`GCCSEG.md:24/35`、`SPEC_LIFECYCLE.md:53/54/55/56/60`、`scripts/check_gccseg.py:6/7/136`、`README.md:3/65/71`、`START_HERE.md:3/59/63`、`VERSION.md:1/13`。→ `downstream_references.md` |
+| 7 | 真实业务使用及复测（15） | **UNKNOWN** | 新条款尚未进入发行线，下游（司仓 `AGENTS.md` 第 7–8 行只引用 main 的 SCP/HARNESS/BLACKBOX_SEALING）零处引用新条款 → **无「正常入口真实使用」记录**，不以模拟页/本地截图/自评替代。真实使用须在合入 main 并由下游写者补引用后产生。人工干预计数：若不按本轮处置，重复建设 DMYZ 入口与目标不变量硬门的人工成本估 **6–10 人日**（1 份规范 + 1 套伴随检查 + 1 份契约模板 + 下游引用接线）；按本轮候选集成后，合入与下游接线仍需 **1.5–2.5 人日**（独立评审 + 合入回读 + 下游引用更新 + 真实负例取证） |
+
+## 真实交付缺口清单（摘要，详见 `inheritance.md` §3）
+
+G1 DMYZ V4.0 角色—最少加载规则对照表未逐字保留｜G2 PR#17 的 CI 改动属受保护路径需 Owner 授权｜G3 下游司仓入口零引用新条款｜G4 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 竞争未裁定｜G5 三条候选未获独立语义评审未入 main｜G6 候选分支未推送。
+
+## 证据索引
+
+| 文件 | 内容 |
+|---|---|
+| `inventory.md` | 逐项裁定表（PR 17 / 分支 19 / issue 1） |
+| `inheritance.md` | 继承矩阵 + 真实交付缺口清单 + 集成 diff 摘要 |
+| `downstream_references.md` | 下游权威入口引用点行号 + 生效状态声明 |
+| `security_gate.log` | 安全门禁 3 次实跑原始输出（exit 2 / 0 / 0） |
+| `tests/unittest_candidate_branch.log` | 候选分支测试原始输出（37 tests, exit=0） |
+| `tests/unittest_baseline_main_1e704153.log` | 基线 main 测试原始输出（7 tests, exit=0） |
+| `tests/checkers_candidate_branch.log` | 三个结构检查器实跑输出（含反例 fixture 期望 FAIL） |
+| `raw/*.json`, `raw/*.txt` | GitHub API 原始返回与祖先/内容比对原始输出 |

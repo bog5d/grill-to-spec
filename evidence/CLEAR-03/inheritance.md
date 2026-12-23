@@ -1,0 +1,59 @@
+# CLEAR-03 · 继承矩阵与真实交付缺口清单（inheritance）
+
+- 基线：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（`origin/main` HEAD）
+- 候选（集成后）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（本地 `feat/CLEAR-03`，未推送、未合入 main）
+- 集成 diff：`git diff --numstat` 见 `raw/diff_summary.txt`（26 files changed, **989 insertions(+), 4 deletions(-)**；全量 patch SHA-256 `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b`）
+
+## 1. 祖先 / 依赖关系裁定（谁是谁的父）
+
+```
+main 1e704153
+ ├─ PR#16 feat/goal-invariant-inheritance-20261207  (base = main 1e704153)   ← 父
+ │    └─ PR#17 feat/six-layer-goal-lock-v1            (base = PR#16 head)     ← 子
+ └─ PR#15 dmyz-v4-1-capability-preservation (base = main 28b2db7, 落后 16 提交)
+      └─ 吸收 PR#12 的三份执行文档（blob 逐字节相同），DMYZ.md 升级为 V4.2
+PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不单独合入）
+```
+
+结论：**PR#16 是父，PR#17 是子（必须先合父再改基），PR#15 与 PR#16 无祖先关系（可并列），PR#12 被 PR#15 取代**。
+
+## 2. 继承矩阵（每行均有等价性证据）
+
+| 资产 | 被谁继承 | 等价性证据 | 处置 |
+|---|---|---|---|
+| PR#12 `docs/AI_CAPABILITY_ROUTING.md` | PR#15 head `58c57f6b` | blob `e3c2fd00bf857124d61014fd315066f64f4c59ab` 两边**完全相同**（`raw/blob_compare_pr12_pr15.txt`） | 不重复合入；随 PR#15 一次进入 |
+| PR#12 `docs/CONSTRUCTION_INSTRUCTION.md` | PR#15 head `58c57f6b` | blob `dbcec9fbe3f3ceacc3898c905b975c9489d84f09` 两边**完全相同** | 同上 |
+| PR#12 `docs/DMYZ_ENGINEERING.md` | PR#15 head `58c57f6b` | blob `f51761ed6ec7add0a9bb22a75f3c102c6d2225cd` 两边**完全相同** | 同上 |
+| PR#12 `DMYZ.md`（V4.0 入口） | PR#15 `DMYZ.md`（V4.2 入口） | blob `f11d318e…` → `4216d852…`，**不等价**：V4.0 的「角色—最少加载规则」6 行对照表被压缩为角色要点段落 | 判 C（被取代）但登记**缺口 G1**；处置：不单独合入 PR#12，V4.0 对照表是否保留由 Owner 裁定 |
+| PR#16 目标不变量与能力继承硬门 | 候选 `0ea3225`（merge commit，父 `1e704153` + `c465ff3d`） | 12 files changed, 226 insertions(+), 1 deletion(-)；新增 `docs/GOAL_INVARIANT_INHERITANCE.md`、`docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md`、`scripts/check_goal_invariants.py`；`tests/test_check_gccseg.py` +51 行 | 已集成（候选，未生效） |
+| PR#17 六层目标锁定 + 十二项契约 | 候选 `1bf4def`（merge commit，父 `0ea3225` + `24490114`） | 11 files changed, 383 insertions(+), 3 deletions(-)；新增 `docs/GOAL_LOCK_V1.md`、`scripts/check_goal_lock.py`、`templates/GOAL_LOCK_CONTRACT.md`、`tests/test_goal_lock.py` | 已集成（候选，未生效）；CI 改动见缺口 G2 |
+| PR#15 DMYZ 统一入口 + 模型能力保留 | 候选 `4c68dc5`（merge commit，父 `1bf4def` + `58c57f6b`） | 14 files changed, 359 insertions(+), 0 deletions(-)；4 处冲突按**条款并集**解决，未删任一侧条款 | 已集成（候选，未生效） |
+| 冲突解决（4 文件） | 候选 `4c68dc5` | 全量 diff 仅 4 行删除，逐行核对均为「同句改写/换行」：`HARNESS.md` 实施约束段（正文保留于第 38 行）、`check_gccseg.py` docstring（扩写为多行含原句）、CI 触发路径与测试发现模式**放宽**（`-p test_check_gccseg.py` → `-p 'test_*.py'`） | 无历史条款删减 |
+| PR#10 黑盒封存 | main `1e704153` | `docs/BLACKBOX_SEALING.md` blob `62a3eeb9…` 在 main 与 PR#10 head 相同 | 已在发行线（A），候选在其上做**增量**（+2 行可选调用边界） |
+| PR#13 交付闭环 | main `1e704153` | `docs/DELIVERY_CLOSURE.md` blob `0e2831fd…` 同 | 已在发行线（A） |
+| PR#7 v3.8 目标对齐 | main `1e704153` | `GCCSEG.md`/`HARNESS.md`/`scripts/check_gccseg.py`/反例 fixture blob 同 main | 已在发行线（A）；候选在其上**追加**补充章节，未改既有分母 |
+| `policy/model-capability-no-degradation-20261201` 分支 | **无继承方** | 该分支 `docs/MODEL_CAPABILITY.md`、`templates/DMYZ_V4.1.md` 在 main 与 PR#15 中**均不存在**（`git rev-parse` MISSING） | 判 D：与 PR#15 主题重叠的**竞争候选**，需 Owner 裁定取舍（G4） |
+| `policy/cross-device-agent-dispatch-20261108` 分支 / PR#11 | 无继承方 | 内容不在 main | 判 B：留待后续专项（不混入本轮） |
+
+## 3. 真实交付缺口清单
+
+| 编号 | 缺口（事实） | 影响 | 最小解法 | 所需授权对象 |
+|---|---|---|---|---|
+| G1 | PR#12 的 `DMYZ.md` V4.0「角色—最少加载规则」6 行对照表，在 PR#15 的 V4.2 版被压缩为要点段落（blob `f11d318e…`→`4216d852…`） | 角色→最少加载规则的映射不再逐字可查 | 若 Owner 要求保留，在合入 PR#15 时把 V4.0 对照表作为附录并入 `DMYZ.md`；否则在 `VERSION.md` 记录 V4.0→V4.2 的条目级取代关系 | Owner（内容取舍） |
+| G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 合入时会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate_candidate_full.txt`） | 由 Owner/司仓明确授权该 CI 改动；或把 CI 挂接拆成独立 PR 单独授权 | Owner |
+| G3 | 下游司仓 `AGENTS.md` 只引用 main 的 `SCP-v3.8.md`/`HARNESS.md`/`BLACKBOX_SEALING.md`（第 7–8 行），**零处**引用新合入条款（`GOAL_LOCK_V1`/`GOAL_INVARIANT_INHERITANCE`/`MODEL_CAPABILITY_PRESERVATION`/`DMYZ`） | 下游权威入口尚未实际引用新条款 | 先由授权席把候选合入 main，再由下游席（唯一写者=cangjie-gm）在 `AGENTS.md` 增加引用行号并回读；本席只读不改下游仓 | Owner（合入）+ cangjie-gm 写者 |
+| G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | Owner 裁定：以 PR#15 为主并把该分支差异折成 PR，或明确封存该分支（不删分支） | Owner |
+| G5 | PR#15/#16/#17 均未获独立语义评审、未合入 main；PR#17 仍以 PR#16 分支为 base | 新规范**尚未生效**，下游无法按“现行规范”引用 | 顺序：PR#16 独立评审→合入 main→PR#17 改基 main→复验→PR#15 独立评审→合入→回读 | Dot（独立评审）+ Owner（合入） |
+| G6 | 本席候选分支 `feat/CLEAR-03` 尚未推送远端（受任务书「不要自己 commit/push」约束） | Dot 无法在 GitHub 上按 SHA 取证候选 | 由司仓运行时统一推送候选分支并开候选 PR，再派 Dot 按该 SHA 验收 | 司仓运行时 |
+
+## 4. 集成动作的可复核 diff（摘要）
+
+| 集成提交 | 内容 | 增删行 | patch SHA-256 |
+|---|---|---|---|
+| `0ea322569ee7c092b5022bd426d348f76ad24c33` | 继承 PR#16（父） | 12 files, +226 / -1 | `5c028b3aa22d8a9d2d6a3620b3aff3c703f95437b7e98a98dac7d345b0e435b0` |
+| `1bf4def2e05f048d5062d494cedd86333d2550ea` | 继承 PR#17（子） | 11 files, +383 / -3 | `4d10f532114ad0e670dafa0db8f23cc8e4c6bef2739da13d0322283114c66bee` |
+| `4c68dc5c28830eb1d04c7dc411f2c65f1e231951` | 继承 PR#15，4 处冲突按条款并集解决 | 14 files, +359 / -0 | `04b5de65c775320074dc748e72b6cc6262703d083029fff26aaa52d1f5661dbf` |
+| `96af2f63e7af7dae24be257585dfbcf4023714a1` | 补齐入口引用缺口（SPEC_LIFECYCLE.md、check_gccseg.py 指向伴随检查器） | 2 files, +22 / -1 | `41acc13dfcc2f9f214fa68e56c76be9357b076cbc1f5db113af73658521c22ed` |
+| **合计（基线→候选）** | — | **26 files, +989 / -4** | `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b` |
+
+完整逐行增删：`raw/diff_summary.txt`。

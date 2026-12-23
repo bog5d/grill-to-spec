@@ -1,0 +1,85 @@
+# CLEAR-03 · 存量资产完整盘点与逐项裁定（inventory）
+
+- 事件 ID：`bog5d/cangjie-gm#498:CLEAR-03@2026-12-23`
+- 责任仓（唯一写者）：`bog5d/grill-to-spec`｜本席工作树（仓内相对定位）：`gm-wt/clear-03`（分支 `feat/CLEAR-03`）
+- 基线 SHA：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（= `origin/main` HEAD，`ls-remote` 与 API 双回读一致）
+- 候选 SHA（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（本地分支 `feat/CLEAR-03`，**未推送、未合入 main**）
+- 快照时间：2026-12-23｜事实源：`gh api` 原始返回落盘于 `evidence/CLEAR-03/raw/`（`prs_all.json` / `branches_all.json` / `issues_all.json` / `pr12..17.json` / `pr*_files.json` / `merged_ancestry.txt` / `merged_content_presence.txt` / `releases_tags.txt`）
+- 裁定口径：A=已正式交付｜B=有价值且未交付（本轮已排动作）｜C=被更新版本完整继承｜D=待验证/冲突/缺授权｜E=无继续维护价值（本仓无 E 资产，见 §4）
+
+## 0. 远端事实快照（2026-12-23 重新拉取）
+
+| 项 | 值 | 证据 |
+|---|---|---|
+| PR 总数（open+closed） | 17 | `raw/prs_all.json` |
+| open PR | 6（#9 #11 #12 #15 #16 #17） | `raw/prs_all.json` |
+| 分支总数（不含 main 远端副本） | 19 | `raw/branches_all.json` |
+| 开放 issue | 1（#14 `DMYZ V4.1 配套治理：模型能力增强与工程反降级`） | `raw/issue14.json` |
+| GitHub Releases / Tags | 0 / 0 | `raw/releases_tags.txt` |
+| 发行线定义 | 本仓无发布物；正式发行线 = `main` 分支 + `VERSION.md` 索引 | `raw/releases_tags.txt`、仓库根 `ls` |
+
+## 1. PR 逐项裁定（17/17 全覆盖）
+
+| 资产 | 远端 | 状态 | head SHA | base（祖先关系） | 发行线归属 | 是否被后续完整继承 | 裁定 | 依据 / 阻塞点 / 最小解法 / 所需授权 |
+|---|---|---|---|---|---|---|---|---|
+| PR#1 `docs: WP-D 少问/升级纪律` | https://github.com/bog5d/grill-to-spec/pull/1 | closed·已合并 2026-09-28 | `64b43251cd758d7bc01f96750afe6dcb1eeb1ecb` | main（当时 HEAD） | main 发行线 | 是（`docs/ESCALATION.md` blob `a11462a7…` 与 main 逐字节相同） | **A** | 已正式交付：`raw/merged_content_presence.txt` PR#1 行 `SAME docs/ESCALATION.md` |
+| PR#2 `feat: project roadmap lifecycle layer` | .../pull/2 | closed·已合并 | `1ae1bf7bb7b653066e3e66080b383065562d5bdf` | main | main | 是（`SPEC_LIFECYCLE.md` blob 同 main；后被 PR#3 继续演进） | **A** | `raw/merged_content_presence.txt` PR#2/PR#3 行 |
+| PR#3 `feat: add project roadmap lifecycle layer` | .../pull/3 | closed·已合并 | `4e74f0544b1d5b26de5e0f9085a73e76c49cb545` | main | main | 是（`PROJECT_ROADMAP.md` blob `0251637e…` 与 main 同） | **A** | 同上 |
+| PR#4 `docs(lifecycle): close roadmap handoff gap` | .../pull/4 | closed·已合并 | `445b1c537b9249ad962814331a33a10f93ef1b6e` | main | main | 是（`HANDOFF.md` blob `2d17b67e…` 与 main 同） | **A** | 同上 |
+| PR#5 `method: close lifecycle gap at Converge` | .../pull/5 | closed·已合并 | `cffaea469c412d7327e1d2d28cd04164b7765f40` | main | main | 是（`CONVERGE.md` blob `9617d228…` 与 main 同） | **A** | 同上 |
+| PR#6 `feat: SCP v3.7 Harness 原生 GCCSEG 规范与机器契约` | .../pull/6 | closed·已合并 | `ca35abdaaa60c6c83c81c76be50cfe102791c8e0` | main | main | 是（`SCP-v3.7.md`、`contracts/gccseg.schema.json`、`examples/gccseg/valid.json` 与 main 同） | **A** | 同上 |
+| PR#7 `SCP v3.8｜Goal-first 验收、防目标漂移和集团级反面案例` | .../pull/7 | closed·已合并 | `40316b00f6991691f3bb4f4197cfa9c9fac9f28e` | main | main | 是（`GCCSEG.md`/`HARNESS.md`/`scripts/check_gccseg.py`/反例 fixture 与 main 同） | **A** | 同上 |
+| PR#8 `CI：可复用 GCCSEG Gate 固定 SCP v3.8 发布版本` | .../pull/8 | closed·已合并 | `68812faacdbb7a8284e8a4ed159b40163cae65c4` | main | main | 是（两个 workflow blob 与 main 同；`merge_commit d14327c6…` 是 main 祖先） | **A** | `raw/merged_ancestry.txt` PR#8 行 `ancestor_of_main=yes` |
+| PR#9 `docs: 独立监工 V0.3（20分钟可视化巡检＋自动续工｜待评审）` | .../pull/9 | **open**（未合并） | `4304552d4c0e79f223546775833d699d7500a4a6` | main | 无（不在发行线） | 否 | **D** | 阻塞点：PR 自述「待评审」，无独立语义签署、无 Owner 合入授权；最小解法：派独立 Reviewer 对 `docs/independent-supervisor-v0.1-20261015` 出具语义裁定，再由授权席决定合入或封存；所需授权：Owner/司仓派工 |
+| PR#10 `docs(scp): enforce future-only black-box module sealing` | .../pull/10 | closed·已合并 | `8c3d289252664285f11b2cced30dcfaa1caa6a12` | main | main | 是（`docs/BLACKBOX_SEALING.md` blob 与 main 同） | **A** | `raw/merged_ancestry.txt` PR#10 `ancestor_of_main=yes` |
+| PR#11 `docs(scp-v3.8): 澄清跨机多Agent委派与接棒` | .../pull/11 | **open**（未合并） | `d5025fb3e82f232e1c3190da0211ed7c9f019509` | main | 无 | 否（内容未被任何已合并 PR 吸收） | **B** | 有价值未交付；本轮动作：不并入本专项候选（避免把跨机委派条款混入「中央规范合入」范围、且其独立评审未做）；交由司仓另派独立评审+合入；负责人：司仓派工席 |
+| PR#12 `docs: DMYZ V4.0 统一工程入口、施工指令与AI能力分级` | .../pull/12 | **open**（未合并） | `e8b22bbcb23a38782a6880d24962d5f9a79b3c6a` | main | 无 | **是（主体）**：`docs/AI_CAPABILITY_ROUTING.md` `e3c2fd00…`、`docs/CONSTRUCTION_INSTRUCTION.md` `dbcec9fb…`、`docs/DMYZ_ENGINEERING.md` `f51761ed…` 在 PR#15 head 中 blob **逐字节相同**；`DMYZ.md` 由 PR#15 的 V4.2 版取代（blob `f11d318e…`→`4216d852…`） | **C** | 等价性证据见 `raw/blob_compare_pr12_pr15.txt`；**未等价部分登记为缺口 G1**（DMYZ V4.0「角色—最少加载规则」对照表未逐字保留，见 `inheritance.md`） |
+| PR#13 `docs: SCP v3.8 补充｜风险分级、测试后自动合并与可用交付` | .../pull/13 | closed·已合并 2026-11-29 | `edda7be151291dcefa172852f4cc5d41628800ab` | main（`28b2db7b…`） | main 发行线（`VERSION.md` 第 3 行登记为 v3.8 delivery supplement） | 是（`docs/DELIVERY_CLOSURE.md` blob `0e2831fd…` 与 main 同） | **A** | `raw/merged_ancestry.txt` PR#13 `ancestor_of_main=yes` |
+| PR#15 `docs: DMYZ V4.1 model capability preservation` | .../pull/15 | **open**（未合并） | `58c57f6bbee5f3b144f291dee6ee68fef619df12` | main（`28b2db7b…`，落后基线 16 个提交） | 无 | 否（下游未合并） | **D** | 阻塞点：①base 落后当前 main；②PR 自述「independent semantic review / merge / post-merge readback 未完成」；③无合入授权；④其 `DMYZ.md` 为 **V4.2 候选**，正文自述「候选未合并前不宣称正式生效」。最小解法：以本席候选 `96af2f6` 为合入单元，经独立语义评审后由授权席合入 main 并回读；所需授权：Owner（合入）+ Dot（独立评审） |
+| PR#16 `P0: 目标不变量与既有能力继承硬门 V1.0` | .../pull/16 | **open**（未合并） | `c465ff3dce4405dc72905d924958a40951d28d3f` | main（= 基线 `1e704153…`） | 无 | 否 | **D** | **本专项的父资产**（PR#17 以本 PR head 为 base）。阻塞点：未合并、未独立语义评审；最小解法：先合入本 PR，再把 PR#17 改基到 main 复验（本席候选已按此顺序集成）；所需授权：Owner 合入 + Dot 评审 |
+| PR#17 `六层目标锁定 V1.0 + 十二项开发契约（继承 PR #16）` | .../pull/17 | **open**（未合并） | `2449011430b62249254c2e202d97bc17341fed2d` | **`feat/goal-invariant-inheritance-20261207`（PR#16 head）** | 无 | 否 | **D** | **子资产**，PR#16 的子；阻塞点：①父未合入；②其 `.github/workflows/scp-harness-gate.yml` 改动属仓库受保护路径（安全门禁 `PROTECTED_PATH`，见 `security_gate_candidate_full.txt`），需 Owner 明确授权；③独立评审缺。最小解法：PR#16 先入 main → 本 PR 改基 main → 复跑 CI 与独立评审 → 授权合入 |
+
+## 2. 分支逐项裁定（19/19 全覆盖，含无 PR 分支）
+
+| 分支 | 远端 | head SHA | 归属 | 是否被完整继承 | 裁定 | 依据 |
+|---|---|---|---|---|---|---|
+| `main` | .../tree/main | `1e7041534d2d4d258ea859ba6bd8c5664e29137a` | 正式发行线 | — | **A** | `raw/branches_all.json`；本仓唯一发行线（0 releases / 0 tags） |
+| `wp-d-ask-less-escalation` | .../tree/wp-d-ask-less-escalation | `64b43251cd758d7bc01f96750afe6dcb1eeb1ecb` | PR#1 已合并分支 | 是（`docs/ESCALATION.md` blob 同 main） | **C** | `raw/merged_content_presence.txt` |
+| `feat/project-lifecycle-roadmap-20260928` | ... | `1ae1bf7bb7b653066e3e66080b383065562d5bdf` | PR#2 已合并分支 | 是 | **C** | 同上 |
+| `feat/project-roadmap-lifecycle` | ... | `4e74f0544b1d5b26de5e0f9085a73e76c49cb545` | PR#3 已合并分支 | 是（`PROJECT_ROADMAP.md` blob 同 main） | **C** | 同上 |
+| `fix/lifecycle-roadmap-contract` | ... | `445b1c537b9249ad962814331a33a10f93ef1b6e` | PR#4 已合并分支 | 是（`HANDOFF.md` blob 同 main） | **C** | 同上 |
+| `feat/lifecycle-roadmap-v02` | ... | `cffaea469c412d7327e1d2d28cd04164b7765f40` | PR#5 已合并分支 | 是（`CONVERGE.md` blob 同 main） | **C** | 同上 |
+| `feat/scp-v3-7-harness` | ... | `ca35abdaaa60c6c83c81c76be50cfe102791c8e0` | PR#6 已合并分支 | 是 | **C** | 同上 |
+| `feat/scp-v3-8-goal-alignment-incident` | ... | `40316b00f6991691f3bb4f4197cfa9c9fac9f28e` | PR#7 已合并分支 | 是（`GCCSEG.md`/`HARNESS.md`/`check_gccseg.py` blob 同 main） | **C** | 同上 |
+| `fix/v38-reusable-gate-pin` | ... | `68812faacdbb7a8284e8a4ed159b40163cae65c4` | PR#8 已合并分支 | 是（workflow blob 同 main；merge_commit 在 main 祖先链） | **C** | `raw/merged_ancestry.txt` |
+| `docs/blackbox-seal-future-only-20261108` | ... | `8c3d289252664285f11b2cced30dcfaa1caa6a12` | PR#10 已合并分支 | 是（`docs/BLACKBOX_SEALING.md` blob 同 main） | **C** | `raw/merged_ancestry.txt` |
+| `docs/delivery-closure-risk-tiered` | ... | `edda7be151291dcefa172852f4cc5d41628800ab` | PR#13 已合并分支 | 是（`docs/DELIVERY_CLOSURE.md` blob 同 main） | **C** | `raw/merged_ancestry.txt` |
+| `docs/dmyz-v4-unified-engineering` | ... | `e8b22bbcb23a38782a6880d24962d5f9a79b3c6a` | PR#12 未合并分支 | 是（3 个执行文档被 PR#15 逐字节继承；`DMYZ.md` 被 V4.2 取代，缺口 G1） | **C** | `raw/blob_compare_pr12_pr15.txt` |
+| `dmyz-v4-1-capability-preservation` | ... | `58c57f6bbee5f3b144f291dee6ee68fef619df12` | PR#15 未合并分支 | 否（未入任何发行线） | **D** | 本席已把它作为候选合入单元集成进 `96af2f6`；生效仍需 Owner 合入 + Dot 评审 |
+| `feat/goal-invariant-inheritance-20261207` | ... | `c465ff3dce4405dc72905d924958a40951d28d3f` | PR#16 未合并分支（**父**） | 否 | **D** | 同上；本席候选中为第一个集成提交 `0ea3225` |
+| `feat/six-layer-goal-lock-v1` | ... | `2449011430b62249254c2e202d97bc17341fed2d` | PR#17 未合并分支（**子**，base=父分支） | 否 | **D** | 本席候选中为第二个集成提交 `1bf4def`；CI 改动需 Owner 授权（缺口 G2） |
+| `policy/cross-device-agent-dispatch-20261108` | ... | `d5025fb3e82f232e1c3190da0211ed7c9f019509` | PR#11 未合并分支 | 否 | **B** | 与 PR#11 同源，纳入后续清偿动作（不在本专项候选范围） |
+| `policy/model-capability-no-degradation-20261201` | ... | `178d384af98de791af76e5056116f21c759a758f` | **无 PR 的独立分支**（V4.2/模型能力候选另一支） | 否（与 PR#15 主题重叠但文件不同：`docs/MODEL_CAPABILITY.md` vs `docs/MODEL_CAPABILITY_PRESERVATION.md`；与 main 已分叉 ahead 9 / behind 16） | **D** | 阻塞点：无 PR、无独立评审、与 PR#15 取舍未裁定；最小解法：Owner 裁定「以 PR#15 为主、此分支仅取差异」并建立 PR 后再合入，或明确封存；所需授权：Owner |
+| `docs/independent-supervisor-v0.1-20261015` | ... | `4304552d4c0e79f223546775833d699d7500a4a6` | PR#9 未合并分支 | 否 | **D** | 同 PR#9 |
+| `feat/CLEAR-03`（本席候选分支，**未推送**） | 本地 | `96af2f63e7af7dae24be257585dfbcf4023714a1` | 本轮集成候选 | — | **B** | 有价值未交付：已完成继承裁定 + 集成 + 测试 + 安全门禁；待独立评审与授权合入 main |
+
+## 3. Issue 逐项裁定（1/1）
+
+| 资产 | 远端 | 状态 | 裁定 | 依据 / 阻塞点 / 最小解法 |
+|---|---|---|---|---|
+| Issue #14 `DMYZ V4.1 配套治理：模型能力增强与工程反降级` | .../issues/14 | open（2026-12-01 建） | **B** | 有价值未交付的治理跟踪项，绑定 PR#15；本轮动作：随 PR#15 候选（`96af2f6`）完成独立评审与合入后回读并关闭；负责人：司仓派工席 + Dot |
+
+## 4. 四类漏项补查（§2 要求）
+
+| 漏项类别 | 本仓核查结果 | 证据 |
+|---|---|---|
+| 无 PR 的独立开发分支 | 2 条：`policy/model-capability-no-degradation-20261201`、`feat/CLEAR-03`（本席候选）。均已在 §2 逐条裁定（D / B）。 | `raw/branches_all.json` |
+| 已关闭但未交付的历史任务 | PR#9「待评审」仍 open（非 closed）；closed 且未交付者：0 条（closed 的 10 条均已合并并落在 main） | `raw/prs_all.json`、`raw/merged_content_presence.txt` |
+| 已合并但未进入正式发行线的代码 | 0 条：已合并的 10 条（PR#1–8、#10、#13）其产物文件 blob 均在 main 同名文件上出现（SAME 行） | `raw/merged_content_presence.txt`、`raw/merged_ancestry.txt` |
+| 已部署但无真实业务使用证据的功能 | 0 条：本仓无部署物（releases=0、tags=0、根目录无构建产物），发行线=main+VERSION.md 索引 | `raw/releases_tags.txt` |
+
+## 5. 覆盖率自检
+
+- 目标清单（任务书点名 4 条：PR#12/#15/#16/#17）：**4/4 有裁定行**，均带远端链接 + SHA。
+- §2 补查四类漏项：PR 17/17、分支 19/19、issue 1/1 全部有裁定行 → **覆盖率 37/37 = 100%**。
+- 无 E（无继续维护价值）资产：本仓 19 条分支中 17 条为已合并分支或正在推进的候选分支，均有可执行路径；按规则**不删仓、不删分支**，仅给封存建议（见 §2 `policy/model-capability-no-degradation-20261201` 行）。

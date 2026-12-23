@@ -1,0 +1,17 @@
+# CI-equivalent run of .github/workflows/scp-harness-gate.yml steps (python 3.11)
+$ python -m unittest discover -s tests -p 'test_*.py' -v
+----------------------------------------------------------------------
+Ran 37 tests in 0.003s
+
+OK
+exit=0
+
+$ python scripts/check_gccseg.py examples/gccseg/valid.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ python scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-goal-aligned.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ if python scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-heartbeat-false-pass.json; then echo 'FAIL: false 100% allowed'; exit 1; fi
+FAIL: metric[0] failed/unproven but awarded points; metric[1] failed/unproven but awarded points; metric[2] isolated pass overclaims points; 100%/VERIFIED requires every hard gate PASS; hard_gate[1] PASS without evidence
+negative fixture correctly rejected; exit=0

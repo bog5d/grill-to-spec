@@ -1,0 +1,58 @@
+# candidate diff summary (baseline -> candidate)
+baseline = 1e7041534d2d4d258ea859ba6bd8c5664e29137a (origin/main HEAD)
+candidate = 96af2f63e7af7dae24be257585dfbcf4023714a1 (branch feat/CLEAR-03, local only)
+
+## git diff --numstat
+5	2	.github/workflows/scp-harness-gate.yml
+27	0	DMYZ.md
+14	0	GCCSEG.md
+12	1	HARNESS.md
+13	0	README.md
+12	0	SCP-v3.8.md
+14	0	SPEC_LIFECYCLE.md
+9	0	START_HERE.md
+6	0	VERSION.md
+5	0	docs/ADOPTION.md
+123	0	docs/AI_CAPABILITY_ROUTING.md
+2	0	docs/BLACKBOX_SEALING.md
+61	0	docs/CONSTRUCTION_INSTRUCTION.md
+48	0	docs/DMYZ_ENGINEERING.md
+25	0	docs/GOAL_INVARIANT_INHERITANCE.md
+35	0	docs/GOAL_LOCK_V1.md
+26	0	docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md
+32	0	docs/ISSUE-14-RECONCILIATION.md
+32	0	docs/MODEL_CAPABILITY_PRESERVATION.md
+8	1	scripts/check_gccseg.py
+93	0	scripts/check_goal_invariants.py
+180	0	scripts/check_goal_lock.py
+16	0	templates/ACCEPTANCE.md
+33	0	templates/GOAL_LOCK_CONTRACT.md
+51	0	tests/test_check_gccseg.py
+107	0	tests/test_goal_lock.py
+
+## totals
+ 26 files changed, 989 insertions(+), 4 deletions(-)
+
+## patch sha256 (git diff, full)
+ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b  -
+
+## per-integration-commit stat
+-- 0ea322569ee7c092b5022bd426d348f76ad24c33
+0ea3225 integration: CLEAR-03 继承 PR#16 目标不变量与既有能力继承硬门（候选集成，非生效）
+
+ 12 files changed, 226 insertions(+), 1 deletion(-)
+5c028b3aa22d8a9d2d6a3620b3aff3c703f95437b7e98a98dac7d345b0e435b0  -
+-- 1bf4def2e05f048d5062d494cedd86333d2550ea
+1bf4def integration: CLEAR-03 继承 PR#17 六层目标锁定 V1.0 + 十二项契约（候选集成，非生效）
+
+ 11 files changed, 383 insertions(+), 3 deletions(-)
+4d10f532114ad0e670dafa0db8f23cc8e4c6bef2739da13d0322283114c66bee  -
+-- 4c68dc5c28830eb1d04c7dc411f2c65f1e231951
+4c68dc5 integration: CLEAR-03 resolve PR#15 conflicts as clause union (no historical clause removed)
+
+ 14 files changed, 359 insertions(+)
+04b5de65c775320074dc748e72b6cc6262703d083029fff26aaa52d1f5661dbf  -
+-- 96af2f63e7af7dae24be257585dfbcf4023714a1
+96af2f6 integration: CLEAR-03 close entry-point reference gaps (SPEC_LIFECYCLE + check_gccseg pointer to companion gates)
+ 2 files changed, 22 insertions(+), 1 deletion(-)
+41acc13dfcc2f9f214fa68e56c76be9357b076cbc1f5db113af73658521c22ed  -
