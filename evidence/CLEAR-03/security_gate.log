@@ -83,3 +83,37 @@ staged_files=27 逐字一致（index_files 66→69 = 42 基线 + 27 证据）。
 `repository_safety_gate.py --repo <scratch> --allow evidence/`。
 RUN A（26 paths / PROTECTED_PATH / exit=2）与 RUN B（25 paths / PASS / exit=0）在同一 scratch 上
 **原样复现，无变化**（CI 改动属受保护路径的既有事实，见缺口 G2）。
+
+===== RUN D: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按第 8 轮复核缺陷实跑重生成 =====
+（第八轮独立复核席坐实：RUN C 未随新增证据文件 `raw/pr2_blob_evolution.txt` 更新重跑，计数陈旧。）
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=c69fa9c…> -- evidence/ && git read-tree HEAD && git add evidence
+$ python3 /Users/mac/cangjie-gm/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 28,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 70,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN D 与 RUN C 的唯一差异 = 证据集新增 1 个文件（`raw/pr2_blob_evolution.txt`）：
+`git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 实测 **28** 个文件（本轮 head 的真实证据集规模），
+与门禁实跑 `staged_files=28` 逐字一致（index_files 69→70 = 42 基线 + 28 证据）。
+RUN D 相对 RUN C：**staged_files 27→28、index_files 69→70**，其余字段（status PASS / reasons [] /
+head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）**逐字不变**。
+⇒ 新增证据文件**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
+RUN A / RUN B 未重跑（其结论不受证据集规模变化影响：二者测的是**代码候选**面，非证据层面）。
+★ **维护纪律（本轮新增，防再次漂移）**：任何新增/删除 `evidence/CLEAR-03/**` 文件后，
+必须重跑 RUN C/RUN D 同款门禁并同步本文件与 `report.md` / `change_surface_attribution.md` 中的
+文件计数，否则「计数陈旧」将再次成为独立复核 FAIL 项（已连续第 6、7、8 轮出现同类缺陷）。
