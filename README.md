@@ -57,3 +57,9 @@ AI 开发常见两类失败：
 ## 当前版本
 
 V0.2-dogfood — 第一真实案例：`仓颉 Teams Channel`。
+
+## P0 目标漂移治理（2026-12-07补充）
+
+- [目标不变量与能力继承 V1.0](docs/GOAL_INVARIANT_INHERITANCE.md)：原意、必继承资产和能力基线不可被施工方静默替换；实际执行路径和反向测试为硬门。
+- [反面案例：增加工作台却重建对话运行层](docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md)。与[首次指标替代事故](docs/INCIDENT-20261014-GM-GOAL-DRIFT.md)共同作为回归样本。
+- 适用项目将伴随检查 `scripts/check_goal_invariants.py` 接入原有 CI/独立Gate；中心结构测试不等于项目真实运行验收。

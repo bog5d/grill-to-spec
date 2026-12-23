@@ -9,3 +9,5 @@
 7. Pin the rule version to a reviewed tag or commit, and upgrade through a controlled PR.
 
 A plain URL in a prompt is a reference, not proof that an agent fetched or complied with it. If unavailable, report the missing rule source and do not claim compliance.
+
+For asset integration, migration, upgrade or replacement, use [Goal invariant and capability inheritance V1.0](GOAL_INVARIANT_INHERITANCE.md). Protect the approved baseline and digest outside candidate control, wire the companion checker into the existing project Gate, and verify actual positive and bypass-negative execution independently. No automatic downstream adoption is implied.
