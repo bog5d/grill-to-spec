@@ -3,6 +3,13 @@ gate: cangjie-gm/tools/repository_safety_gate.py
 setup (scratch clone of the seat worktree, temporary, outside the deliverable):
   git clone --no-hardlinks <seat worktree> <scratch> && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
   git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | git apply   # candidate content on top of baseline HEAD
+
+# SCOPE NOTE（2026-12-24 司仓补）：本次安全门禁跑的是**代码候选** 96af2f63e7af…（= 集成后的候选代码，
+# 不含本 PR 的 evidence/CLEAR-03/** 证据层）。PR#18 的 head 提交是 96af2f63e7af… 的后继（只追加
+# evidence/CLEAR-03/**，不改任何候选代码），故本次门禁结论对 PR head 同样成立 —— 差异面仅是证据层追加。
+# 差异面可机械核验：
+#   git diff --name-only 96af2f63e7af7dae24be257585dfbcf4023714a1..<PR head>   # 应全部落在 evidence/CLEAR-03/ 下
+# PR head 回读： gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha
   git add -A
 
 ===== RUN A: whole candidate (26 paths) =====

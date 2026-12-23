@@ -1,7 +1,9 @@
 # CLEAR-03 · 继承矩阵与真实交付缺口清单（inheritance）
 
 - 基线：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（`origin/main` HEAD）
-- 候选（集成后）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（本地 `feat/CLEAR-03`，未推送、未合入 main）
+- 候选（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（PR#18 内集成提交）
+- 承载本证据集的提交：`96af2f63e7af…` 的后继（只追加 evidence/CLEAR-03/**，不改候选代码）；当前 PR head 以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 回读为准。
+- 候选分支 `feat/CLEAR-03` 已推送为 PR#18，**未合入 main**（main head 仍为 `1e704153…`）。
 - 集成 diff：`git diff --numstat` 见 `raw/diff_summary.txt`（26 files changed, **989 insertions(+), 4 deletions(-)**；全量 patch SHA-256 `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b`）
 
 ## 1. 祖先 / 依赖关系裁定（谁是谁的父）
@@ -44,7 +46,7 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 | G3 | 下游司仓 `AGENTS.md` 只引用 main 的 `SCP-v3.8.md`/`HARNESS.md`/`BLACKBOX_SEALING.md`（第 7–8 行），**零处**引用新合入条款（`GOAL_LOCK_V1`/`GOAL_INVARIANT_INHERITANCE`/`MODEL_CAPABILITY_PRESERVATION`/`DMYZ`） | 下游权威入口尚未实际引用新条款 | 先由授权席把候选合入 main，再由下游席（唯一写者=cangjie-gm）在 `AGENTS.md` 增加引用行号并回读；本席只读不改下游仓 | Owner（合入）+ cangjie-gm 写者 |
 | G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | Owner 裁定：以 PR#15 为主并把该分支差异折成 PR，或明确封存该分支（不删分支） | Owner |
 | G5 | PR#15/#16/#17 均未获独立语义评审、未合入 main；PR#17 仍以 PR#16 分支为 base | 新规范**尚未生效**，下游无法按“现行规范”引用 | 顺序：PR#16 独立评审→合入 main→PR#17 改基 main→复验→PR#15 独立评审→合入→回读 | Dot（独立评审）+ Owner（合入） |
-| G6 | 本席候选分支 `feat/CLEAR-03` 尚未推送远端（受任务书「不要自己 commit/push」约束） | Dot 无法在 GitHub 上按 SHA 取证候选 | 由司仓运行时统一推送候选分支并开候选 PR，再派 Dot 按该 SHA 验收 | 司仓运行时 |
+| G6 | ~~本席候选分支尚未推送远端~~ **已闭环**：司仓运行时已推送 `feat/CLEAR-03` 并开出 PR#18，候选可按 SHA 在 GitHub 取证 | —（本轮由司仓运行时闭环） | 已完成 |
 
 ## 4. 集成动作的可复核 diff（摘要）
 

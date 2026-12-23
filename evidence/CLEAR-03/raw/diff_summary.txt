@@ -1,6 +1,8 @@
 # candidate diff summary (baseline -> candidate)
 baseline = 1e7041534d2d4d258ea859ba6bd8c5664e29137a (origin/main HEAD)
-candidate = 96af2f63e7af7dae24be257585dfbcf4023714a1 (branch feat/CLEAR-03, local only)
+candidate = 96af2f63e7af7dae24be257585dfbcf4023714a1 (integration commit inside PR#18)
+# NOTE: this numstat covers baseline -> CODE CANDIDATE (96af2f63). The PR's full diff also adds
+# evidence/CLEAR-03/** on top; PR-level file list & attribution: evidence/CLEAR-03/change_surface_attribution.md
 
 ## git diff --numstat
 5	2	.github/workflows/scp-harness-gate.yml
