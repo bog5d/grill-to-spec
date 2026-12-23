@@ -15,7 +15,7 @@
 
 | 改动文件 | 来源 commit | 来源 PR | 说明 |
 |---|---|---|---|
-| `DMYZ.md` / `GCCSEG.md` / `HARNESS.md` / `README.md` / `SCP-v3.8.md` / `SPEC_LIFECYCLE.md` / `START_HERE.md` / `VERSION.md` / `docs/AI_CAPABILITY_ROUTING.md` / `docs/CONSTRUCTION_INSTRUCTION.md` / `docs/DMYZ_ENGINEERING.md` / `docs/ADOPTION.md` / `docs/BLACKBOX_SEALING.md` / `docs/GOAL_INVARIANT_INHERITANCE.md` / `docs/GOAL_LOCK_V1.md` / `docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md` / `docs/ISSUE-14-RECONCILIATION.md` / `docs/MODEL_CAPABILITY_PRESERVATION.md` | `0ea322569ee7`（PR#16 集成） / `1bf4def2e05f`（PR#17 集成） / `4c68dc5c2883`（PR#15 冲突解为条款并集） | #16 / #17 / #15 | 这些是本仓**既有开放 PR 的内容**，本专项按任务书「继承裁定」要求把它们**集成到候选分支**做等价性验证，**不是新写规范**。 |
+| `DMYZ.md` / `GCCSEG.md` / `HARNESS.md` / `README.md` / `SCP-v3.8.md` / `START_HERE.md` / `VERSION.md` / `docs/AI_CAPABILITY_ROUTING.md` / `docs/CONSTRUCTION_INSTRUCTION.md` / `docs/DMYZ_ENGINEERING.md` / `docs/ADOPTION.md` / `docs/BLACKBOX_SEALING.md` / `docs/GOAL_INVARIANT_INHERITANCE.md` / `docs/GOAL_LOCK_V1.md` / `docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md` / `docs/ISSUE-14-RECONCILIATION.md` / `docs/MODEL_CAPABILITY_PRESERVATION.md` | `0ea322569ee7`（PR#16 集成） / `1bf4def2e05f`（PR#17 集成） / `4c68dc5c2883`（PR#15 冲突解为条款并集） | #16 / #17 / #15 | 这些是本仓**既有开放 PR 的内容**，本专项按任务书「继承裁定」要求把它们**集成到候选分支**做等价性验证，**不是新写规范**。 |
 | `scripts/check_goal_invariants.py` / `scripts/check_goal_lock.py` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。**`scripts/check_gccseg.py` 不在此列**（见 §1.3）。 |
 | `tests/test_goal_lock.py` / `tests/test_check_gccseg.py` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。 |
 | `templates/ACCEPTANCE.md` / `templates/GOAL_LOCK_CONTRACT.md` | `0ea322569ee7` / `1bf4def2e05f` | #16 / #17 | 同上：随父 PR 集成。 |

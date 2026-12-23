@@ -42,11 +42,12 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 | 编号 | 缺口（事实） | 影响 | 最小解法 | 所需授权对象 |
 |---|---|---|---|---|
 | G1 | PR#12 的 `DMYZ.md` V4.0「角色—最少加载规则」6 行对照表，在 PR#15 的 V4.2 版被压缩为要点段落（blob `f11d318e…`→`4216d852…`） | 角色→最少加载规则的映射不再逐字可查 | 若 Owner 要求保留，在合入 PR#15 时把 V4.0 对照表作为附录并入 `DMYZ.md`；否则在 `VERSION.md` 记录 V4.0→V4.2 的条目级取代关系 | Owner（内容取舍） |
-| G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 合入时会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate_candidate_full.txt`） | 由 Owner/司仓明确授权该 CI 改动；或把 CI 挂接拆成独立 PR 单独授权 | Owner |
+| G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 合入时会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate.log`） | 由 Owner/司仓明确授权该 CI 改动；或把 CI 挂接拆成独立 PR 单独授权 | Owner |
 | G3 | 下游司仓 `AGENTS.md` 只引用 main 的 `SCP-v3.8.md`/`HARNESS.md`/`BLACKBOX_SEALING.md`（第 7–8 行），**零处**引用新合入条款（`GOAL_LOCK_V1`/`GOAL_INVARIANT_INHERITANCE`/`MODEL_CAPABILITY_PRESERVATION`/`DMYZ`） | 下游权威入口尚未实际引用新条款 | 先由授权席把候选合入 main，再由下游席（唯一写者=cangjie-gm）在 `AGENTS.md` 增加引用行号并回读；本席只读不改下游仓 | Owner（合入）+ cangjie-gm 写者 |
 | G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | Owner 裁定：以 PR#15 为主并把该分支差异折成 PR，或明确封存该分支（不删分支） | Owner |
 | G5 | PR#15/#16/#17 均未获独立语义评审、未合入 main；PR#17 仍以 PR#16 分支为 base | 新规范**尚未生效**，下游无法按“现行规范”引用 | 顺序：PR#16 独立评审→合入 main→PR#17 改基 main→复验→PR#15 独立评审→合入→回读 | Dot（独立评审）+ Owner（合入） |
 | G6 | ~~本席候选分支尚未推送远端~~ **已闭环**：司仓运行时已推送 `feat/CLEAR-03` 并开出 PR#18，候选可按 SHA 在 GitHub 取证 | —（本轮由司仓运行时闭环） | 已完成 |
+| G7 | `scripts/check_goal_invariants.py` 与 `scripts/check_goal_lock.py` 被 `README.md:67/71`、`SPEC_LIFECYCLE.md:53/54/60`、`docs/GOAL_INVARIANT_INHERITANCE.md:16`、`docs/GOAL_LOCK_V1.md:23` 引用为**规范检查器**，但 CI workflow 只直接调用 `scripts/check_gccseg.py` ⇒ 这两个 CLI **未被 CI 门禁直接调用**（仅经 `unittest discover -p 'test_*.py'` 间接覆盖其单测） | 规范正文声明的检查器不在 CI 门禁里 ⇒ 声明与门禁不一致 | 把两个 CLI 加进 `.github/workflows/scp-harness-gate.yml` 的 step —— 但该文件属受保护路径（G2），**须 Owner 授权后由授权席执行**；本专项与司仓均未擅自改 CI | Owner |
 
 ## 4. 集成动作的可复核 diff（摘要）
 
