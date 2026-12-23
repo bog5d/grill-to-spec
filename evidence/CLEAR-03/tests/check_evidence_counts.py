@@ -121,6 +121,23 @@ def mentioned_counts(text: str) -> list[int]:
     return vals
 
 
+def gate_run_count(gate_log: str) -> int:
+    """门禁实跑总次数（RUN A/B/C/… 段头计数）。"""
+    return len(re.findall(r"(?m)^===== RUN [A-Z]\b", gate_log))
+
+
+def mentioned_run_counts(text: str) -> list[int]:
+    """散文中被提及的门禁**实跑次数**（如「三次实跑」「5 次实跑」）。"""
+    cn = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+    out: list[int] = []
+    for m in re.finditer(r"([一二三四五六七八九十]|\d+)\s*次实跑", text):
+        tok = m.group(1)
+        out.append(cn[tok] if tok in cn else int(tok))
+    for m in re.finditer(r"\*\*(\d+)\s*次实跑\*\*", text):
+        out.append(int(m.group(1)))
+    return out
+
+
 def git(*args: str) -> str:
     r = subprocess.run(
         ["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True, check=False
@@ -227,6 +244,32 @@ def check_evidence_count() -> int | None:
                 )
     if not FAILURES:
         NOTES.append("散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔")
+
+    # 1f. ★ 门禁**实跑次数**在正文与日志之间一致
+    #     （第九轮独立复核坐实：report.md 写「3 次实跑」，同 head 日志实为 RUN A–E 共 5 次）
+    actual_runs = gate_run_count(gate_log)
+    for name, text in (("report.md", report_md), ("change_surface_attribution.md", attribution)):
+        for v in mentioned_run_counts(text):
+            if v != actual_runs:
+                fail(
+                    f"{name} 写门禁实跑 {v} 次，但 security_gate.log 实为 {actual_runs} 次"
+                    f"（RUN A–{chr(64 + actual_runs)}）"
+                )
+    if not FAILURES:
+        NOTES.append(f"正文门禁实跑次数 == 日志实跑 {actual_runs} 次 ✔")
+
+    # 1g. ★ 改动面**不得含本机绝对路径**（第九轮独立复核坐实）
+    #     （红线：证据层产物不得泄漏本机路径）
+    for name, text in (
+        ("report.md", report_md),
+        ("change_surface_attribution.md", attribution),
+        ("security_gate.log", gate_log),
+    ):
+        hits = re.findall(r"/(?:Users|home|Volumes)/[^\s`'\")|]+", text)
+        if hits:
+            fail(f"{name} 含本机绝对路径 {sorted(set(hits))[:3]}（红线：证据层不得泄漏本机路径）")
+    if not FAILURES:
+        NOTES.append("证据层三个登记文件均无本机绝对路径 ✔")
 
     return actual
 
