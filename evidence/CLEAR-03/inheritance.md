@@ -4,7 +4,7 @@
 - 候选（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（PR#18 内集成提交）
 - 承载本证据集的提交：`96af2f63e7af…` 的后继（只追加 evidence/CLEAR-03/**，不改候选代码）；当前 PR head 以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 回读为准。
 - 候选分支 `feat/CLEAR-03` 已推送为 PR#18，**未合入 main**（main head 仍为 `1e704153…`）。
-- 集成 diff：`git diff --numstat` 见 `raw/diff_summary.txt`（26 files changed, **989 insertions(+), 4 deletions(-)**；全量 patch SHA-256 `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b`）
+- 集成 diff：`git diff --numstat` 见 `raw/diff_summary.txt`（26 files changed, **989 insertions(+), 4 deletions(-)**；全量 patch SHA-256 `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b`，可复核命令 `git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | shasum -a 256`）
 
 ## 1. 祖先 / 依赖关系裁定（谁是谁的父）
 
@@ -51,12 +51,16 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 
 ## 4. 集成动作的可复核 diff（摘要）
 
-| 集成提交 | 内容 | 增删行 | patch SHA-256 |
+| 集成提交 | 内容 | 增删行 | patch SHA-256（可复核命令见下） |
 |---|---|---|---|
-| `0ea322569ee7c092b5022bd426d348f76ad24c33` | 继承 PR#16（父） | 12 files, +226 / -1 | `5c028b3aa22d8a9d2d6a3620b3aff3c703f95437b7e98a98dac7d345b0e435b0` |
-| `1bf4def2e05f048d5062d494cedd86333d2550ea` | 继承 PR#17（子） | 11 files, +383 / -3 | `4d10f532114ad0e670dafa0db8f23cc8e4c6bef2739da13d0322283114c66bee` |
-| `4c68dc5c28830eb1d04c7dc411f2c65f1e231951` | 继承 PR#15，4 处冲突按条款并集解决 | 14 files, +359 / -0 | `04b5de65c775320074dc748e72b6cc6262703d083029fff26aaa52d1f5661dbf` |
-| `96af2f63e7af7dae24be257585dfbcf4023714a1` | 补齐入口引用缺口（SPEC_LIFECYCLE.md、check_gccseg.py 指向伴随检查器） | 2 files, +22 / -1 | `41acc13dfcc2f9f214fa68e56c76be9357b076cbc1f5db113af73658521c22ed` |
+| `0ea322569ee7c092b5022bd426d348f76ad24c33` | 继承 PR#16（父） | 12 files, +226 / -1 | `9b1fcdddde1e50c0cee07e126a9d63abaf35b14278b18d3d52289abb71c7127a` |
+| `1bf4def2e05f048d5062d494cedd86333d2550ea` | 继承 PR#17（子） | 11 files, +383 / -3 | `75f6548e67f70e23d3b69c5cf020372e2062a368a1a978a4f80244d2a7c2307c` |
+| `4c68dc5c28830eb1d04c7dc411f2c65f1e231951` | 继承 PR#15，4 处冲突按条款并集解决 | 14 files, +359 / -0 | `849fb98151a861069bfb4db6cfb7ece0b377975b7e803cf3604f160633d4cba8` |
+| `96af2f63e7af7dae24be257585dfbcf4023714a1` | 补齐入口引用缺口（SPEC_LIFECYCLE.md、check_gccseg.py 指向伴随检查器） | 2 files, +22 / -1 | `858bbc9432acafe170b2103a909a79ac57b49eff65a85506ce3a993bb14331eb` |
 | **合计（基线→候选）** | — | **26 files, +989 / -4** | `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b` |
+
+★ **口径更正（本轮）**：上表各行哈希的**可复核命令**是
+`git diff <commit>^1 <commit> | shasum -a 256`（合计行为 `git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | shasum -a 256`）。
+此前登记的哈希取自 `git show <commit> | shasum -a 256` —— **merge commit 的默认 `git show` 不含 patch**（只输出提交头），故那组值**不是 patch 的哈希**，无法用「patch SHA-256」复核 ⇒ 本轮已全部重算并改为上列可复核口径。
 
 完整逐行增删：`raw/diff_summary.txt`。

@@ -88,7 +88,7 @@
 |---|---|---|
 | 无 PR 的独立开发分支 | **快照时点 1 条**：`policy/model-capability-no-degradation-20261201`（已在 §2 裁定为 D）。**另加快照后推送的 `feat/CLEAR-03`（本席候选，裁定 B）—— 该分支不在 `raw/branches_all.json` 的 18 条快照内**（快照早于推送）。故「快照时点 1 条 + 快照后 1 条 = 当前 2 条」，当前远端实测 19 条分支。 | `raw/branches_all.json`（快照 18 条）+ 远端实时回读 |
 | 已关闭但未交付的历史任务 | PR#9「待评审」仍 open（非 closed）；closed 且未交付者：0 条（closed 的 10 条均已合并并落在 main） | `raw/prs_all.json`、`raw/merged_content_presence.txt` |
-| 已合并但未进入正式发行线的代码 | 0 条：已合并的 10 条（PR#1–8、#10、#13）其产物文件 blob 均在 main 同名文件上出现（SAME 行） | `raw/merged_content_presence.txt`、`raw/merged_ancestry.txt` |
+| 已合并但未进入正式发行线的代码 | 0 条：已合并的 10 条（PR#1–8、#10、#13）其 merge_commit **均为 main 祖先**（`ancestor_of_main=yes`）⇒ 其产物已进入发行线。★ **口径更正**：逐文件 blob 层面**并非每条都有 SAME 行** —— 实测 SAME 行数 PR#1=2 / PR#2=**0** / PR#3=2 / PR#4=1 / PR#5=1 / PR#6=2 / PR#7=10 / PR#8=2 / PR#10=5 / PR#13=3；PR#2 的 4 个产物文件 blob **全部 DIFFERS**（其内容已由后继 PR#3/PR#7 演进后与 main 同），PR#6 9 个 DIFFERS。⇒ **判定「已进入发行线」用祖先关系（merge_commit 是 main 祖先），不用 blob 全等**；blob 全等只适用于未被后续演进的文件 | `raw/merged_ancestry.txt`（ancestor_of_main=yes，10/10）、`raw/merged_content_presence.txt`（逐文件 SAME/DIFFERS 行） |
 | 已部署但无真实业务使用证据的功能 | 0 条：本仓无部署物（releases=0、tags=0、根目录无构建产物），发行线=main+VERSION.md 索引 | `raw/releases_tags.txt` |
 
 ## 5. 覆盖率自检
