@@ -86,7 +86,7 @@
 
 | 漏项类别 | 本仓核查结果 | 证据 |
 |---|---|---|
-| 无 PR 的独立开发分支 | 2 条：`policy/model-capability-no-degradation-20261201`、`feat/CLEAR-03`（本席候选）。均已在 §2 逐条裁定（D / B）。 | `raw/branches_all.json` |
+| 无 PR 的独立开发分支 | **快照时点 1 条**：`policy/model-capability-no-degradation-20261201`（已在 §2 裁定为 D）。**另加快照后推送的 `feat/CLEAR-03`（本席候选，裁定 B）—— 该分支不在 `raw/branches_all.json` 的 18 条快照内**（快照早于推送）。故「快照时点 1 条 + 快照后 1 条 = 当前 2 条」，当前远端实测 19 条分支。 | `raw/branches_all.json`（快照 18 条）+ 远端实时回读 |
 | 已关闭但未交付的历史任务 | PR#9「待评审」仍 open（非 closed）；closed 且未交付者：0 条（closed 的 10 条均已合并并落在 main） | `raw/prs_all.json`、`raw/merged_content_presence.txt` |
 | 已合并但未进入正式发行线的代码 | 0 条：已合并的 10 条（PR#1–8、#10、#13）其产物文件 blob 均在 main 同名文件上出现（SAME 行） | `raw/merged_content_presence.txt`、`raw/merged_ancestry.txt` |
 | 已部署但无真实业务使用证据的功能 | 0 条：本仓无部署物（releases=0、tags=0、根目录无构建产物），发行线=main+VERSION.md 索引 | `raw/releases_tags.txt` |

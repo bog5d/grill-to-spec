@@ -75,7 +75,7 @@ exit=0
 
 ★ RUN C 重跑说明（2026-12-24 司仓，第三轮独立复核席坐实「RUN C 未随证据集更新重跑」）：
 本 RUN C 的 staged_files 由 **24 更正为 27**。原值 24 是证据集首次提交（26 个 evidence 文件）时点的
-快照；此后证据集新增 `change_surface_attribution.md` 等文件，当前 head（`8be1182`）下
+快照；此后证据集新增 `change_surface_attribution.md` 等文件，**当前 PR head**（以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 实时回读为准）下
 `git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 实测 **27** 个文件，与本次门禁实跑的
 staged_files=27 逐字一致（index_files 66→69 = 42 基线 + 27 证据）。
 重跑方式（与 RUN A/B 同尺、可原样复跑）：在 base `1e704153` 上 `git apply` 代码候选 diff 后
