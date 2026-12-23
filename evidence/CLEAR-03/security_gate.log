@@ -1,4 +1,4 @@
-# CLEAR-03 repository safety gate (candidate vs baseline) — 2026-12-23
+# CLEAR-03 repository safety gate (candidate vs baseline) — 2026-12-23 首跑 / 2026-12-24 司仓按证据集重跑
 gate: cangjie-gm/tools/repository_safety_gate.py
 setup (scratch clone of the seat worktree, temporary, outside the deliverable):
   git clone --no-hardlinks <seat worktree> <scratch> && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
@@ -61,10 +61,10 @@ $ git add evidence
   "reasons": [],
   "snapshot": {
     "branch": "DETACHED",
-    "staged_files": 24,
+    "staged_files": 27,
     "staged_deletions": 0,
     "head_files": 42,
-    "index_files": 66,
+    "index_files": 69,
     "out_of_scope": [],
     "protected_touches": [],
     "secret_hits": [],
@@ -72,3 +72,14 @@ $ git add evidence
   }
 }
 exit=0
+
+★ RUN C 重跑说明（2026-12-24 司仓，第三轮独立复核席坐实「RUN C 未随证据集更新重跑」）：
+本 RUN C 的 staged_files 由 **24 更正为 27**。原值 24 是证据集首次提交（26 个 evidence 文件）时点的
+快照；此后证据集新增 `change_surface_attribution.md` 等文件，当前 head（`8be1182`）下
+`git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 实测 **27** 个文件，与本次门禁实跑的
+staged_files=27 逐字一致（index_files 66→69 = 42 基线 + 27 证据）。
+重跑方式（与 RUN A/B 同尺、可原样复跑）：在 base `1e704153` 上 `git apply` 代码候选 diff 后
+`git checkout <head> -- evidence/` → `git read-tree HEAD` → `git add evidence` → 跑
+`repository_safety_gate.py --repo <scratch> --allow evidence/`。
+RUN A（26 paths / PROTECTED_PATH / exit=2）与 RUN B（25 paths / PASS / exit=0）在同一 scratch 上
+**原样复现，无变化**（CI 改动属受保护路径的既有事实，见缺口 G2）。
