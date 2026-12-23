@@ -11,3 +11,6 @@
 A plain URL in a prompt is a reference, not proof that an agent fetched or complied with it. If unavailable, report the missing rule source and do not claim compliance.
 
 For asset integration, migration, upgrade or replacement, use [Goal invariant and capability inheritance V1.0](GOAL_INVARIANT_INHERITANCE.md). Protect the approved baseline and digest outside candidate control, wire the companion checker into the existing project Gate, and verify actual positive and bypass-negative execution independently. No automatic downstream adoption is implied.
+
+
+For new L1/L2 adopt [Six-layer Goal Lock V1.0](GOAL_LOCK_V1.md) using the existing dispatcher and reviewer. Pin approved baseline and observations digests outside candidate control; prove actual positive and negative executions and protection of the caller, not just a policy link. Existing tasks shadow-only unless separately authorized.

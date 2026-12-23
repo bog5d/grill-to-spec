@@ -55,3 +55,7 @@
 
 ## P0 目标不变量入口
 L1/L2 先读 [目标不变量与能力继承 V1.0](docs/GOAL_INVARIANT_INHERITANCE.md)；集成、迁移、升级或替换既有资产，先独立冻结原意、必继承资产及能力、反向用例，未解决P0不施工受影响范围。每个影响不变量的WP、PR及部署均须核真实路径，不以功能相似或模型协议兼容冒充继承。见 [2026-12-07反面案例](docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md)。
+
+
+## 六层目标锁定（V1.0）
+新 L1/L2 按 [六层目标锁定](docs/GOAL_LOCK_V1.md) 与 [十二项契约](templates/GOAL_LOCK_CONTRACT.md) 开工、派工、审查、收敛及交付；必须独立回读原始意图，复用现有 Goal Contract/GCCSEG。存量只读影子验证，不改变冻结目标。规则正式采用以独立审查及下游实证为准。
