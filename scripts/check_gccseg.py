@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Dependency-free structural GCCSEG gate. Semantic evidence review is separate."""
+"""Dependency-free structural GCCSEG gate. Semantic evidence review is separate.
+
+Companion gates (structural only; both are candidate supplements and become
+effective only after independent review and merge into the default branch):
+- scripts/check_goal_invariants.py — goal invariant & capability inheritance V1.0
+- scripts/check_goal_lock.py        — six-layer goal lock V1.0 / twelve-section contract
+"""
 import json
 import pathlib
 import sys
@@ -127,6 +133,7 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--require-v3-8"]
     if len(args) != 1:
         print("usage: python scripts/check_gccseg.py [--require-v3-8] path/to/task.json", file=sys.stderr)
+        print("companion gates: scripts/check_goal_invariants.py, scripts/check_goal_lock.py", file=sys.stderr)
         return 2
     try:
         data = json.loads(pathlib.Path(args[0]).read_text(encoding="utf-8"))
