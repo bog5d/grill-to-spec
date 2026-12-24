@@ -190,11 +190,81 @@ head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / confli
 ⇒ 第十轮返修新增的正文与自检脚本（判据 1h）**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
 ★ RUN A / RUN B 未重跑（其结论不受证据层**内容**变化影响：二者测的是**代码候选面**，非证据层面）。
 
+===== RUN G: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按第十一轮复核返修后的证据集内容实跑重生成 =====
+（第十一轮独立复核返修：证据层 `report.md` / `security_gate.log` / `tests/check_evidence_counts.py` 的正文与新判据均有改动，
+  文件集合未变（仍 29 个）⇒ 本轮对**改动后的内容**再跑一次同款门禁，
+  证明新增正文与新判据（1i / 1j）**未引入**越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。）
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=f5966de…> -- evidence/ && git read-tree HEAD
+$ rm -rf evidence/CLEAR-03 && cp -R <seat worktree>/evidence/CLEAR-03 evidence/CLEAR-03   # 复制**工作区**返修后内容（本轮返修由司仓运行时提交）
+$ git add evidence
+$ python3 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 29,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 71,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN G 相对 RUN F：**staged_files 29→29、index_files 71→71**，其余字段（status PASS / reasons [] /
+head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）**逐字不变**
+⇒ 第十一轮返修新增的正文与新判据（1i / 1j）**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
+★ RUN A / RUN B 未重跑（其结论不受证据层**内容**变化影响：二者测的是**代码候选面**，非证据层面）。
+★ 本段的 JSON 输出块是在本次实跑**之后**追加写入本文件的（追加内容仅为门禁自身的 JSON 输出，
+  不引入任何路径 / 凭据 / 冲突；证据集文件数仍为 29 个）⇒ 追加不改变任何受测字段。
+
+===== RUN H: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按第十一轮返修「措辞收口」后的最终内容实跑重生成 =====
+（RUN G 之后本席只对 NOTE F / NOTE G / NOTE H 的**措辞与行号**做了收口（口径措辞、行号校正、检索式字符类化），
+  **未增删任何证据文件**（仍 29 个）、未新增路径、未新增凭据 ⇒ 本轮对**最终内容**再跑一次同款门禁，
+  作为本轮证据层的最终门禁结论。）
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=f5966de…> -- evidence/ && git read-tree HEAD
+$ rm -rf evidence/CLEAR-03 && cp -R <seat worktree>/evidence/CLEAR-03 evidence/CLEAR-03
+$ git add evidence
+$ python3 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 29,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 71,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN H 相对 RUN G：**staged_files 29→29、index_files 71→71**，其余字段（status PASS / reasons [] /
+head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）**逐字不变**
+⇒ 措辞收口（NOTE F / NOTE G / NOTE H 的现在时口径与行号）**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
+★ 本段的 JSON 输出块同样是在本次实跑**之后**追加写入本文件（追加内容仅为门禁自身的 JSON 输出）。
+★ 门禁实跑记录（`===== RUN <字母>` 段头）= **8 次**（RUN A–H）；其中 RUN A exit=2 [PROTECTED_PATH] 为真红缺口 G2，
+  **不计 PASS**，其余 7 次 exit=0（RUN B–H）。★ 历史语境：本段写于 RUN I 之前；**当前 = 9 次**（RUN A–I），见文末 RUN I 段。
+
 ===== NOTE F: 证据层计数判据升级（哨兵化）后的自检口径确认（2026-12-24 司仓） =====
-★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN E 仍是最新实跑），
+★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ **本段落笔当时**（NOTE F 写入时）最新一次实跑是 RUN E；
+  其后已追加 **RUN F / RUN G / RUN H / RUN I**（内容变更后实跑重生成）⇒ **当前最新实跑 = RUN I**（见文末 RUN I 段；本文件 `===== RUN <字母>` 段头的最后一段即最新实跑）），
 而是记录**自检脚本判据 1 的口径修正**（不改门禁结论，只改"怎么读计数"）。
 ★ 段头刻意用 `NOTE F` 而非 `RUN F`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**，
-  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒等于真实门禁调用次数（当前 = 6：RUN A/B/C/D/E/F）。
+  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒等于真实门禁调用次数（**当前 = 9**：RUN A/B/C/D/E/F/G/H/I；
+  ★ 本段写于 RUN F 之后、RUN G 之前，当时为 6：RUN A/B/C/D/E/F —— 属历史语境）。
 
 【修正 1 · 假 FAIL 根因（实测）】
 旧版判据 1b 用正则从**散文**里抓计数（`实测 **N 个文件**` / `证据产物 N 文件`）：
@@ -242,7 +312,9 @@ head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / confli
     ⇒ 结论：PASS（全部计数与绑定自洽）  exit=0
 
 ★ **证据集规模仍为 29 个文件**（本段只改已有文件的正文，未增删文件）
-⇒ RUN E 的 `staged_files=29` 仍是最新且有效的门禁实跑记录，**无需**重跑门禁。
+⇒ **本段落笔当时**（NOTE F 写入时）最新且有效的门禁实跑记录是 RUN E 的 `staged_files=29`；
+  其后已追加 **RUN F / RUN G / RUN H / RUN I**（内容变更后实跑重生成，`staged_files=29`）⇒ **当前最新且有效的门禁实跑 = RUN I**（见文末 RUN I 段），
+  本段与 RUN G 口径一致，**无需**再重跑门禁。
 
 ★ **本机绝对路径脱敏（2026-12-24 司仓，按第九轮独立复核坐实）**：
 本文件原在两处门禁实跑命令里写了**本机绝对路径**（RUN D / RUN E 各 1 处）。
@@ -254,13 +326,15 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
 `git read-tree` / `git add` / 门禁调用）逐条不变，仅门禁脚本路径改为占位符。
 
 ===== NOTE G: 第十轮独立复核 FAIL 坐实的 3 条缺陷逐条消解 + 自检脚本新增「现在时陈旧计数」判据（2026-12-24 司仓） =====
-★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN F 是最新实跑），
+★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ **本段落笔当时**（NOTE G 写入时）最新实跑是 RUN F；
+  其后已追加 **RUN G / RUN H / RUN I**（内容变更后实跑重生成）⇒ **当前最新实跑 = RUN I**，见文末 RUN I 段），
 而是记录**第十轮独立复核**（verdict=FAIL，reviewed_at=2026-12-23T23:51:11Z，被复核候选 SHA 21c53394…）
 坐实的 3 条缺陷的逐条消解，以及自检脚本新增判据 1h。
 ★ 段头用 `NOTE G` 而非 `RUN G`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**，
   用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒为 6（RUN A–F），不虚增。
+  ★ 历史语境：本段写于 RUN F 之后、RUN G 之前；**当前 = 9**（RUN A–I），见 NOTE H 与文末 RUN I 段。
 
-【缺陷 1 · medium｜`security_gate.log` 用**现在时断言**把当前 PR head 的证据集规模写成旧数字 27】
+【缺陷 1 · medium｜`security_gate.log` 曾用**现在时断言**把该轮候选 head 的证据集规模写成旧数字 27（历史语境：第 10 轮被复核候选 = `21c53394…`）】
 消解：已把该句改为**历史语境**表述。旧数字 27 此后只出现在「RUN C 实跑当时所在提交」的实测语境里
 （「`git ls-tree -r --name-only <RUN C 所在提交> evidence/CLEAR-03/` 实测 **27** 个文件」）；
 并追加「★ 口径澄清（第十轮独立复核坐实）」一句，写明最新规模 = **29 个文件**
@@ -268,7 +342,10 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
 `<!-- CLEAR-03-EVIDENCE-COUNT: 29 -->` 与自检脚本判据 1 / 1h 的每次机械复算为准。
 ★ 机械检索点：`grep -n "口径澄清" evidence/CLEAR-03/security_gate.log` 命中新增段；
   `grep -n "RUN C 实跑当时所在提交" evidence/CLEAR-03/security_gate.log` 命中改写后的表述；
-  `grep -n "当前 PR head" evidence/CLEAR-03/security_gate.log` 无命中（现在时断言已消失）。
+  `grep -nE "当前 PR hea[d]" evidence/CLEAR-03/security_gate.log` **无输出**（现在时断言已消失）。
+  ★ 该检索式刻意用字符类 `hea[d]` 书写：第 10 轮复核时同一检索点**命中 2 处**（即本条【缺陷 1】标题与本条检索点自述，
+    两处都把 PR head 当成现状断言 —— 即以「当前」限定词指称 PR head），本轮已把标题改为历史语境「该轮候选 head」，
+    并把检索式改成字符类形态（否则本行自述会自我命中，检索点必然不成立）。
 
 【缺陷 2 · medium｜`report.md` 第 3 项写「按当前证据集重跑」且规模写成 27】
 消解：已改为「按**该次实跑当场**的证据集上重跑，原 24 更正为 27」，并补写
@@ -298,7 +375,8 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
     （避免把「故意注入的漂移样本」误读成现状断言）。
 
 ★ **证据集规模仍为 29 个文件**（本轮只改已有文件正文 + 改自检脚本，未增删文件）
-⇒ RUN F 的 `staged_files=29` 是最新且有效的门禁实跑记录（内容变更后已实跑重生成）；
+⇒ **本段落笔当时**（NOTE G 写入时）最新且有效的门禁实跑记录是 RUN F 的 `staged_files=29`（内容变更后已实跑重生成）；
+  其后已追加 **RUN G / RUN H / RUN I** ⇒ **当前最新且有效的门禁实跑 = RUN I**（见文末 RUN I 段）。
   本轮自检脚本实跑输出（真实执行，判据 1h 已生效）：
     [判据 1] 证据集规模实测 = 29 个文件
     [判据 1h] 现在时陈旧计数拦截（散文现状叙述 == 实测）
@@ -308,9 +386,107 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
       NOTE  security_gate.log 证据层实跑序列 [27, 28, 29, 29] 单调不减且末位 == 实测 ✔
       NOTE  散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔
       NOTE  正文门禁实跑次数 == 日志实跑 6 次 ✔
+    ★ 上面这段是**第 10 轮返修当时**的自检脚本实跑输出（历史留存）；**当前**的实跑输出见司仓回执
+      `data/inbox/CLEAR-03/result.json` 的 evidence 条目（门禁实跑次数 = 7，见 RUN G）。
       NOTE  证据层三个登记文件均无本机绝对路径 ✔
       NOTE  三个登记文件均无「现在时 + 陈旧计数」断言（现在时计数均 == 实测 29）✔
       NOTE  PR 改动面登记 55 == 实测 55 ✔
       NOTE  inventory.md PR#2 四产物 blob 绑定 == 实测 ✔
       NOTE  raw/pr2_blob_evolution.txt 演进链判定 == 实测 ✔
     ⇒ 结论：PASS（全部计数与绑定自洽）  exit=0
+
+===== NOTE H: 第十一轮独立复核 FAIL 坐实的 4 条缺陷逐条消解 + 自检脚本新增判据 1i / 1j（2026-12-24 司仓，minimax 席） =====
+★ **本段不是一次新的门禁实跑**（门禁实跑记录见文末 **RUN I** 段），而是记录**第十一轮独立复核**
+（事件 ID `bog5d/grill-to-spec#18:REVIEW-bog5d-grill-to-spec-pr18-independent.json@2026-12-24T01:15:20Z`，
+verdict=FAIL，被复核候选 SHA `f5966de80457752af61ba605f062aafd881bc899`，基线 SHA `1e7041534d2d4d258ea859ba6bd8c5664e29137a`）
+坐实的 4 条缺陷的逐条消解，以及自检脚本新增判据 **1i**（现在时 + 陈旧 head）与 **1j**（PR 正文 head 绑定实时核对）。
+★ 段头用 `NOTE H` 而非 `RUN H`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**
+  ⇒ 门禁实跑次数恒为 **9**（RUN A–I），本段不虚增实跑次数。
+
+【缺陷 1 · high｜PR#18 正文把当前 head 绑定为已作废 SHA `21c53394…`】
+消解：已把 PR#18 正文里所有「当前 head / 精确候选 head SHA」引用改为本轮复核候选
+`f5966de80457752af61ba605f062aafd881bc899`（实时回读 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 一致）；
+历史旧 head（`21c53394…` / `88a885f9…` / `5e221fb8…` / `6c4169e…` / `c69fa9c…` / `3e109ba…`）一律改为**历史语境**表述
+（各段标注「历史段：该轮候选已作废」）。
+★ 机械检索点（PR 正文按行号回读，命令 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .body | cat -n`）：
+  行号摘录见司仓回执 `data/inbox/CLEAR-03/result.json` 的 evidence 条目（api_response 型）。
+★ 机制层根治：自检脚本新增**判据 1j** —— 读取 PR#18 正文（`gh api … -q .body`，或 `--pr-body-file <file>` 离线复核），
+  凡正文中**现在时**（当前 / 最新 / 本候选 / 精确候选 head / 实时回读）绑定的 40 位 SHA，必须 == 实时回读的 PR head；
+  历史语境（历史 / 当时 / 上一候选 / 前一轮 / 第 N 轮 / 复核对象 / 已作废）内的 SHA 不计；
+  且正文必须**存在**一处现在时绑定 == 实时回读 head（否则报「正文未绑定当前 head」）。
+
+【缺陷 2 · medium｜`security_gate.log` 用现在时写「RUN E 那句『仍是最新实跑 / 仍是最新且有效的门禁实跑记录』」，而同文件已追加 RUN F】
+消解：两句均已改为**历史语境 + 现在时指向最新实跑**的双写法，行号见本文件 **第 262–263 行**（NOTE F 段头）与
+**第 315–316 行**（NOTE F 段尾）：现在时断言统一指向 **RUN I**（当前最新实跑 = RUN I），
+而「RUN E 那句『仍是最新…』」只保留在「本段落笔当时（NOTE F 写入时）」的历史语境里。
+★ 机械检索点（检索式用字符类书写，避免本行自述自我命中）：
+  `grep -nE "RUN E 仍是最[新]" evidence/CLEAR-03/security_gate.log` → **无输出**；
+  `grep -n "当前最新实跑 = RUN I" evidence/CLEAR-03/security_gate.log` → 命中改写处（第 263 行；本文件另有多处历史段复述同一口径）；
+  `grep -n "当前最新且有效的门禁实跑 = RUN I" evidence/CLEAR-03/security_gate.log` → 命中改写处（第 316 行）。
+★ `report.md` 第 3 项与「证据索引」行同步为**九次实跑（RUN A–I）**（见 `report.md`）。
+
+【缺陷 3 · medium｜NOTE G 宣称用检索式核对「当前 ＋ PR head」这个现在时短语无命中，实测同文件仍有 2 处命中】
+消解：NOTE G 的机械检索点已**改为与实测一致**的写法（第 343–348 行）：
+  ①检索式改为 `grep -nE "当前 PR hea[d]" evidence/CLEAR-03/security_gate.log`（刻意用字符类 `hea[d]`，
+    否则本检索行自述会自我命中 ⇒ 检索点本身不成立）；
+  ②正文里两处以「当前」限定词指称 PR head 的表述现已消除：【缺陷 1】标题改为历史语境「该轮候选 head」（第 337 行），
+    检索行改用字符类形态（第 345 行）⇒ 该检索点**实测无输出**（第 10 轮复核时同一检索点命中 2 处，
+    即那两处本身）—— 命中位置的解释已写入第 346–348 行。
+
+【缺陷 4 · low｜自检脚本的现在时判据只核「标记后第一个 N 个文件」，不拦截「现在时 + 陈旧 head」这类叙述漂移】
+消解：`evidence/CLEAR-03/tests/check_evidence_counts.py` 新增两条判据（代码位置：`SHA_RE` /
+`PRESENT_HEAD_MARKER_RE` / `HISTORICAL_MARKER_RE` / `present_tense_head_claims()` / `check_head_bindings()` /
+`check_pr_body_head_binding()`）：
+  **判据 1i**（证据层三个登记文件）：凡句子里出现**现在时标记**（当前 / 最新 / 现在 / 现状 / 目前 / 此刻 / 本候选 / 实时回读）
+    且句内出现 40 位 SHA，则该 SHA 必须 == 实时回读的 PR head；句内带**历史标记**（历史 / 当时 / 此前 / 上一候选 /
+    前一轮 / 第 N 轮 / 该轮 / 轮次 / 复核对象 / 已作废 / 作废）时判为历史语境，不计。
+  **判据 1j**（PR#18 正文）：见【缺陷 1】段；支持 `--pr-body-file <file>` 离线复核。
+★ 反向测试（第十一轮复核要求的「注入旧 head ⇒ 退出码 1、还原 ⇒ 0」）：
+  ①注入旧 head 进 `security_gate.log`（造出一句现在时 + 旧 head `21c53394…` 的断言）⇒ 脚本 exit=**1**（判据 1i 命中）；
+    还原（逐字节比对 sha256 一致）⇒ exit=**0**（PASS）。
+  ②注入旧 head 进 PR 正文副本（`--pr-body-file`）⇒ 脚本 exit=**1**（判据 1j 命中）；用真实正文（`gh api` 回读）⇒ exit=**0**。
+  ★ 完整 stdout 见司仓回执 `data/inbox/CLEAR-03/result.json` 的 evidence 条目（含命令、退出码与注入/还原样本）。
+
+★ **计数口径（本轮复算，三项逐字一致）**：
+  - 证据集规模 = **29 个文件**（`git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 实测；本轮只改已有文件正文，未增删文件）；
+  - PR 改动面 = **55 个文件**（`git diff --name-only 1e7041534d2d4d258ea859ba6bd8c5664e29137a..HEAD` 实测）；
+  - 门禁实跑 = **9 次**（RUN A–I；RUN A exit=2 [PROTECTED_PATH] 为真红缺口 G2，不计 PASS，其余 8 次 exit=0）。
+★ **本轮改动的落盘口径**：本席改动落在司仓指派的工作树（`gm-wt/clear-03`）工作区，
+  按本轮任务书「不要自己 commit / push」的要求**未自行提交**（提交由司仓运行时 `artifacts.auto_commit` 执行）；
+  司仓提交后 PR head 会前移 ⇒ **PR 正文里的 head 绑定须由司仓按新回读值再更新**，
+  自检脚本判据 1j 会机械拦截「正文绑定的 head ≠ 实时回读 head」的情况（不会静默通过）。
+★ 本席**未自签独立 PASS**：独立复核结论由独立复核席产出。
+
+===== RUN I: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按第十一轮返修「判据 1k 收紧 + 计数口径同步」后的最终内容实跑重生成 =====
+（自检脚本判据 1k 收紧（正则补 `最新实跑 = RUN <字母>` 形态）+ 正文计数口径同步后，本轮对**最终内容**再跑一次同款门禁，
+  作为本轮证据层的**最终门禁结论**。文件集合未变（仍 29 个）、未新增路径 / 凭据。）
+★ 本段置于文件**末尾**（NOTE H 之后）而非按字母插入中间：这样 NOTE F/G/H 里的行号引用不会因插入而漂移。
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=f5966de…> -- evidence/ && git read-tree HEAD
+$ rm -rf evidence/CLEAR-03 && cp -R <seat worktree>/evidence/CLEAR-03 evidence/CLEAR-03
+$ git add evidence
+$ python3 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 29,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 71,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN I 相对 RUN H：**staged_files 29→29、index_files 71→71**，其余字段（status PASS / reasons [] /
+head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）**逐字不变**
+⇒ 判据 1k 的正则收紧与计数口径同步**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
+★ 本段的 JSON 输出块同样是在本次实跑**之后**追加写入本文件（追加内容仅为门禁自身的 JSON 输出）。
+★ 门禁实跑记录（`===== RUN <字母>` 段头）= **9 次**（RUN A–I）；其中 RUN A exit=2 [PROTECTED_PATH] 为真红缺口 G2，
+  **不计 PASS**，其余 8 次 exit=0。

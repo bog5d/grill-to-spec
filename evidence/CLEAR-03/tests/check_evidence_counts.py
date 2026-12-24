@@ -34,6 +34,17 @@
    ⇒ 历史 RUN 的旧计数（如 RUN C 的 27）可以保留在**历史语境内**，
    但**不得**出现在「当前 PR head / 当前证据集」这种现在时断言里。
    （第十轮复核坐实的 3 条缺陷中有 2 条正是这种「现在时陈旧计数」。）
+6. **★ 现在时陈旧 head 不得残留（第十一轮独立复核坐实后新增）**：登记文件里凡是带
+   **现在时标记**（当前 / 最新 / 现在 / 现状 / 目前 / 此刻 / 本候选 / 实时回读 / 现为）
+   的句子中出现 40 位 SHA，则该 SHA **必须等于实时回读的 PR head**。
+   ⇒ 句子里带**历史标记**（历史 / 当时 / 此前 / 上一候选 / 前一轮 / 第 N 轮 / 该轮 /
+   轮次 / 复核对象 / 复核候选 / 已作废 / 作废）时判为**历史语境**，不计。
+   （第十一轮复核坐实：PR 正文与登记文件把**已作废** head 当成当前 head。）
+7. **★ PR#18 正文的 head 绑定必须等于实时回读 head（第十一轮独立复核坐实后新增）**：
+   读取 PR 正文（`gh api repos/bog5d/grill-to-spec/pulls/18 -q .body`，
+   或 `--pr-body-file <file>` 离线复核），正文中**现在时**绑定的 40 位 SHA 必须
+   == 实时回读的 PR head；且正文必须**存在**一处现在时绑定 == 该 head
+   （否则报「PR 正文未把当前 head 绑定为实时回读值」）。
 
 退出码
 ------
@@ -44,6 +55,7 @@
 用法
 ----
     python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+    python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e704153… --pr-body-file /tmp/pr18_body.txt
 
 ★ 本脚本**只读**：不改任何仓内文件、不 commit / push / merge。
 """
@@ -103,6 +115,29 @@ COUNT_MARKER = "CLEAR-03-EVIDENCE-COUNT"
 PRESENT_MARKER_RE = re.compile(r"当前|目前|此刻|(?<!出)现在|现状|仍为|仍是|最新")
 COUNT_WITH_UNIT_RE = re.compile(r"(\d+)\s*\**\s*个文件")
 
+#: **40 位 SHA**（head 绑定判据 1i / 1j 用）
+SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
+
+#: **现在时标记**（head 绑定判据 1i / 1j 用）。
+#:
+#: 背景（第十一轮独立复核坐实）：PR#18 正文与登记文件把**已作废**的 head
+#: 当成「当前 head」来绑定；第十轮的判据 1h 只管「N 个文件」计数，
+#: **管不到 head 绑定** ⇒ 脚本 PASS 与现状叙述互相矛盾。
+PRESENT_HEAD_MARKER_RE = re.compile(r"当前|最新|(?<!出)现在|现状|目前|此刻|本候选|实时回读|现为")
+
+#: **历史标记**（head 绑定判据 1i / 1j 用）：带这些词的句子判为历史语境，不计漂移。
+HISTORICAL_MARKER_RE = re.compile(
+    r"历史|当时|此前|已作废|作废|上一候选|前一轮|上一轮|第\s*[一二三四五六七八九十\d]+\s*轮"
+    r"|该轮|轮次|复核对象|复核候选"
+)
+
+#: **现在时「最新实跑 = RUN <字母>」绑定**（判据 1k 用）。
+#:
+#: 背景（第十一轮独立复核坐实 + 同类缺陷的机械化）：`security_gate.log` 曾用现在时
+#: 把「最新实跑」绑在某个 RUN 字母上，而同文件已追加更新的 RUN ⇒ 叙述漂移。
+#: 判据 = 凡是「最新实跑 = RUN X」这种现在时绑定，X 必须 == 本文件**最后一个** RUN 段头。
+LATEST_RUN_CLAIM_RE = re.compile(r"最新(?:且有效的)?(?:门禁)?实跑\s*=\s*RUN\s*([A-Z])")
+
 
 def read_marker(text: str) -> int | None:
     """读机器可读计数哨兵 `<!-- CLEAR-03-EVIDENCE-COUNT: N -->`。"""
@@ -151,6 +186,148 @@ def present_tense_count_claims(text: str) -> list[tuple[str, int, str]]:
             excerpt = text[max(0, m.start() - 20): min(len(text), end)][:160].replace("\n", " ")
             out.append((m.group(0), int(c.group(1)), excerpt))
     return out
+
+
+def live_pr_head() -> str | None:
+    """实时回读的 PR#18 head（`gh api` 优先，失败回落本地 HEAD）。"""
+    r = subprocess.run(
+        ["gh", "api", "repos/bog5d/grill-to-spec/pulls/18", "-q", ".head.sha"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sha = r.stdout.strip()
+    if re.fullmatch(r"[0-9a-f]{40}", sha):
+        return sha
+    local = git("rev-parse", "HEAD")
+    return local if re.fullmatch(r"[0-9a-f]{40}", local) else None
+
+
+def present_tense_head_claims(text: str) -> list[tuple[str, str]]:
+    """登记文件里「现在时句子 + 40 位 SHA」的绑定断言。
+
+    返回 [(sha, 句子片段)]。句子里带**历史标记**的判为历史语境，不计。
+    """
+    out: list[tuple[str, str]] = []
+    for sent in re.split(r"[。；\n]", text):
+        if not sent.strip():
+            continue
+        if not PRESENT_HEAD_MARKER_RE.search(sent):
+            continue
+        if HISTORICAL_MARKER_RE.search(sent):
+            continue
+        for m in SHA_RE.finditer(sent):
+            out.append((m.group(0), sent.strip()[:160]))
+    return out
+
+
+def check_head_bindings(live_head: str | None) -> None:
+    """判据 1i：登记文件里现在时绑定的 head 必须 == 实时回读 head。"""
+    if live_head is None:
+        NOTES.append("跳过判据 1i（取不到实时 PR head）")
+        return
+    hits = 0
+    for name in ("report.md", "change_surface_attribution.md", "security_gate.log"):
+        text = read(name)
+        for sha, sent in present_tense_head_claims(text):
+            if sha != live_head:
+                hits += 1
+                fail(
+                    f"{name} 存在**现在时陈旧 head 绑定**：句子带现在时标记却绑定 "
+                    f"{sha[:12]}…，实时回读的 PR head = {live_head[:12]}…"
+                    f"（第十一轮独立复核坐实的同类缺陷；原文片段：…{sent}…）"
+                )
+    if hits == 0:
+        NOTES.append(
+            f"三个登记文件均无「现在时 + 陈旧 head」绑定"
+            f"（现在时绑定 == 实时 head {live_head[:12]}…）✔"
+        )
+
+
+def check_pr_body_head_binding(live_head: str | None, pr_body_file: str | None) -> None:
+    """判据 1j：PR#18 正文的 head 绑定必须 == 实时回读 head，且必须存在该绑定。"""
+    if pr_body_file:
+        p = Path(pr_body_file)
+        if not p.exists():
+            fail(f"--pr-body-file 不存在：{p}")
+            return
+        body = p.read_text(encoding="utf-8")
+        origin = f"file {pr_body_file}"
+    else:
+        r = subprocess.run(
+            ["gh", "api", "repos/bog5d/grill-to-spec/pulls/18", "-q", ".body"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode != 0 or not r.stdout.strip():
+            NOTES.append("跳过判据 1j（gh 不可用，无法读取 PR 正文）")
+            return
+        body = r.stdout
+        origin = "gh api repos/bog5d/grill-to-spec/pulls/18 -q .body"
+    if live_head is None:
+        NOTES.append("跳过判据 1j（取不到实时 PR head）")
+        return
+
+    bad: list[tuple[str, str]] = []
+    bound = False
+    for sent in re.split(r"[。；\n]", body):
+        if not sent.strip():
+            continue
+        present = bool(PRESENT_HEAD_MARKER_RE.search(sent))
+        historical = bool(HISTORICAL_MARKER_RE.search(sent))
+        for m in SHA_RE.finditer(sent):
+            sha = m.group(0)
+            if not present or historical:
+                continue
+            if sha == live_head:
+                bound = True
+            else:
+                bad.append((sha, sent.strip()[:160]))
+    for sha, sent in bad:
+        fail(
+            f"PR#18 正文存在**现在时陈旧 head 绑定**：绑定 {sha[:12]}…，"
+            f"实时回读的 PR head = {live_head[:12]}…"
+            f"（第十一轮独立复核坐实的同类缺陷；来源 {origin}；原文片段：…{sent}…）"
+        )
+    if not bad and bound:
+        NOTES.append(
+            f"PR#18 正文的现在时 head 绑定 == 实时 head {live_head[:12]}…（来源 {origin}）✔"
+        )
+    elif not bad and not bound:
+        fail(
+            f"PR#18 正文未把当前 head 绑定为实时回读值 {live_head[:12]}…（来源 {origin}）"
+        )
+
+
+def last_run_letter(gate_log: str) -> str | None:
+    """本文件**最后一个** RUN 段头的字母（即最新一次门禁实跑）。"""
+    letters = re.findall(r"(?m)^===== RUN ([A-Z])\b", gate_log)
+    return letters[-1] if letters else None
+
+
+def check_latest_run_claim(gate_log: str, report_md: str, attribution: str) -> None:
+    """判据 1k：现在时「最新实跑 = RUN X」必须指向本文件最后一个 RUN 段头。"""
+    last = last_run_letter(gate_log)
+    if last is None:
+        fail("security_gate.log 中找不到任何 `===== RUN <字母>` 段头")
+        return
+    hits = 0
+    for name, text in (
+        ("report.md", report_md),
+        ("change_surface_attribution.md", attribution),
+        ("security_gate.log", gate_log),
+    ):
+        for m in LATEST_RUN_CLAIM_RE.finditer(text):
+            if m.group(1) != last:
+                hits += 1
+                fail(
+                    f"{name} 的现在时断言把最新实跑绑定为 RUN {m.group(1)}，"
+                    f"但本文件最后一个 RUN 段头是 RUN {last}"
+                    f"（第十一轮独立复核坐实的同类缺陷：现在时 + 陈旧绑定）"
+                )
+    if hits == 0:
+        NOTES.append(f"现在时「最新实跑」绑定 == 最后一个 RUN 段头（RUN {last}）✔")
 
 
 def mentioned_counts(text: str) -> list[int]:
@@ -459,6 +636,11 @@ def main() -> int:
         default="1e7041534d2d4d258ea859ba6bd8c5664e29137a",
         help="PR#18 的 base SHA（默认 main 基线）",
     )
+    ap.add_argument(
+        "--pr-body-file",
+        default=None,
+        help="PR#18 正文的本地副本（默认用 gh api 实时回读）；用于离线复核/反向测试",
+    )
     args = ap.parse_args()
 
     print("CLEAR-03 证据集计数自检（只读）")
@@ -471,12 +653,20 @@ def main() -> int:
     if n is not None:
         print(f"[判据 1] 证据集规模实测 = {n} 个文件")
     print("[判据 1h] 现在时陈旧计数拦截（散文现状叙述 == 实测）")
+    check_latest_run_claim(
+        read("security_gate.log"), read("report.md"), read("change_surface_attribution.md")
+    )
     check_pr_change_surface(args.base)
     print("[判据 2] PR 改动面计数自洽")
     check_pr2_blob_binding()
     print("[判据 3] PR#2 四产物 blob 绑定")
     check_pr2_evolution()
     print("[判据 4] PR#2 四产物演进链")
+    live = live_pr_head()
+    print(f"[判据 1i] 现在时陈旧 head 拦截（实时回读 head = {live}）")
+    check_head_bindings(live)
+    print("[判据 1j] PR#18 正文 head 绑定实时核对")
+    check_pr_body_head_binding(live, args.pr_body_file)
     print()
 
     for nline in NOTES:
