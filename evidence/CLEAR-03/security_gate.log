@@ -75,9 +75,13 @@ exit=0
 
 ★ RUN C 重跑说明（2026-12-24 司仓，第三轮独立复核席坐实「RUN C 未随证据集更新重跑」）：
 本 RUN C 的 staged_files 由 **24 更正为 27**。原值 24 是证据集首次提交（26 个 evidence 文件）时点的
-快照；此后证据集新增 `change_surface_attribution.md` 等文件，**当前 PR head**（以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 实时回读为准）下
-`git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 实测 **27** 个文件，与本次门禁实跑的
+快照；此后证据集新增 `change_surface_attribution.md` 等文件，**RUN C 实跑当时所在提交**的
+`git ls-tree -r --name-only <RUN C 所在提交> evidence/CLEAR-03/` 实测 **27** 个文件，与本次门禁实跑的
 staged_files=27 逐字一致（index_files 66→69 = 42 基线 + 27 证据）。
+★ **口径澄清（第十轮独立复核坐实）**：上段的 27 是 **RUN C 实跑当时的历史规模**，不代表最新规模；
+最新规模 = **29 个文件**（与 `git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 的行数一致），
+并以本文件末段的实跑结论、`report.md` / `change_surface_attribution.md` 的机器可读哨兵
+`<!-- CLEAR-03-EVIDENCE-COUNT: 29 -->` 与自检脚本判据 1 的每次机械复算为准。
 重跑方式（与 RUN A/B 同尺、可原样复跑）：在 base `1e704153` 上 `git apply` 代码候选 diff 后
 `git checkout <head> -- evidence/` → `git read-tree HEAD` → `git add evidence` → 跑
 `repository_safety_gate.py --repo <scratch> --allow evidence/`。
@@ -219,3 +223,65 @@ exit=0
 ★ 该占位符只影响**可复跑说明的表述**，不影响门禁结论本身：
 RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git apply` /
 `git read-tree` / `git add` / 门禁调用）逐条不变，仅门禁脚本路径改为占位符。
+
+===== NOTE G: 第十轮独立复核 FAIL 坐实的 3 条缺陷逐条消解 + 自检脚本新增「现在时陈旧计数」判据（2026-12-24 司仓） =====
+★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN E 仍是最新实跑），
+而是记录**第十轮独立复核**（verdict=FAIL，reviewed_at=2026-12-23T23:51:11Z，被复核候选 SHA 21c53394…）
+坐实的 3 条缺陷的逐条消解，以及自检脚本新增判据 1h。
+★ 段头用 `NOTE G` 而非 `RUN G`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**，
+  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒为 5（RUN A–E），不虚增。
+
+【缺陷 1 · medium｜`security_gate.log` 用**现在时断言**把当前 PR head 的证据集规模写成旧数字 27】
+消解：已把该句改为**历史语境**表述。旧数字 27 此后只出现在「RUN C 实跑当时所在提交」的实测语境里
+（「`git ls-tree -r --name-only <RUN C 所在提交> evidence/CLEAR-03/` 实测 **27** 个文件」）；
+并追加「★ 口径澄清（第十轮独立复核坐实）」一句，写明最新规模 = **29 个文件**
+（与 `git ls-tree -r --name-only HEAD evidence/CLEAR-03/` 的行数一致），以机器可读哨兵
+`<!-- CLEAR-03-EVIDENCE-COUNT: 29 -->` 与自检脚本判据 1 / 1h 的每次机械复算为准。
+★ 机械检索点：`grep -n "口径澄清" evidence/CLEAR-03/security_gate.log` 命中新增段；
+  `grep -n "RUN C 实跑当时所在提交" evidence/CLEAR-03/security_gate.log` 命中改写后的表述；
+  `grep -n "当前 PR head" evidence/CLEAR-03/security_gate.log` 无命中（现在时断言已消失）。
+
+【缺陷 2 · medium｜`report.md` 第 3 项写「按当前证据集重跑」且规模写成 27】
+消解：已改为「按**该次实跑当场**的证据集上重跑，原 24 更正为 27」，并补写
+「**该 27 只是 RUN C 实跑当场的历史规模，不代表最新规模**。最新规模见本行末「当前 head 证据集 = 29 个文件」」。
+★ 机械检索点：`grep -n "该次实跑当场" evidence/CLEAR-03/report.md` 命中改写后的表述；
+  `grep -n "按当前证据集重跑" evidence/CLEAR-03/report.md` 无命中（原文案已消失）。
+
+【缺陷 3 · low｜自检脚本不拦截「现在时 + 陈旧计数」这类叙述漂移】
+消解：`evidence/CLEAR-03/tests/check_evidence_counts.py` 新增**判据 1h**（本轮返修新增）：
+  规则 = 把散文按句切分（边界取 `。` / `；`，**不以换行为边界** ⇒ 跨行的现在时断言同样能被抓到）；
+  凡句内出现现在时标记（当前 / 目前 / 此刻 / 现在 / 现状 / 仍为 / 仍是 / 最新），
+  就取该标记之后**第一个**「N 个文件」计数，并要求它 **== 实测证据集规模**；不等即 FAIL（exit=1）。
+  为何旧判据拦不住：1b/1c 只读机器可读哨兵、1e 只要求「历史计数能在日志找到实跑记录」
+  ⇒ 两者都无法发现「现在时断言里写着旧计数」这种**叙述漂移**（脚本 PASS 与散文现状互相矛盾）。
+  代码位置：`PRESENT_MARKER_RE` / `COUNT_WITH_UNIT_RE` / `present_tense_count_claims()` / 判据 1h 分支。
+  扫描范围 = 三个登记文件（`report.md`、`change_surface_attribution.md`、`security_gate.log`）；
+  `raw/**` 与 `tests/*.log` 是工具原始输出，不承载规模断言。
+★ 反向测试（第十轮复核要求的「脚本 PASS 不得再与散文现状矛盾」）：
+  做法 = 把本文件末段的规模断言临时改成旧数字（造出一句带现在时标记、但计数为 27 的断言），
+  再跑 `python3 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e7041534d2d4d258ea859ba6bd8c5664e29137a`
+  → 脚本报 `FAIL … 存在**现在时陈旧计数**` 且 exit=1；改回正确数字后重跑 → `结论：PASS` 且 exit=0。
+  实测结果（真实执行，非手写结论）：注入态 exit=**1**（判据 1h 命中，共 6 条 FAIL）、还原态 exit=**0**（PASS，全部 NOTE 为绿）。
+  ★ 注入样本的漂移句追加在文件末尾 ⇒ 多个现在时标记的句子窗口都能看到它 ⇒ 命中条数 > 1；
+    判据 1h 的**行为**是「一旦出现现在时 + 陈旧计数即 exit=1」，与命中条数无关。
+  ★ 完整 stdout 见司仓回执 `data/inbox/CLEAR-03/result.json` 的 evidence 条目（含命令与退出码）。
+    该回执属司仓本机权威面、不在本 PR 证据层内，故本文件只登记复跑方法与结论，不复制漂移样本文本
+    （避免把「故意注入的漂移样本」误读成现状断言）。
+
+★ **证据集规模仍为 29 个文件**（本轮只改已有文件正文 + 改自检脚本，未增删文件）
+⇒ RUN E 的 `staged_files=29` 仍是最新且有效的门禁实跑记录，**无需**重跑门禁；
+  本轮自检脚本实跑输出（真实执行，判据 1h 已生效）：
+    [判据 1] 证据集规模实测 = 29 个文件
+    [判据 1h] 现在时陈旧计数拦截（散文现状叙述 == 实测）
+      NOTE  security_gate.log staged_files=29 == 实测 29 ✔
+      NOTE  report.md 计数哨兵 29 == 实测 29 ✔
+      NOTE  change_surface_attribution.md 计数哨兵 29 == 实测 29 ✔
+      NOTE  security_gate.log 证据层实跑序列 [27, 28, 29] 单调不减且末位 == 实测 ✔
+      NOTE  散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔
+      NOTE  正文门禁实跑次数 == 日志实跑 5 次 ✔
+      NOTE  证据层三个登记文件均无本机绝对路径 ✔
+      NOTE  三个登记文件均无「现在时 + 陈旧计数」断言（现在时计数均 == 实测 29）✔
+      NOTE  PR 改动面登记 55 == 实测 55 ✔
+      NOTE  inventory.md PR#2 四产物 blob 绑定 == 实测 ✔
+      NOTE  raw/pr2_blob_evolution.txt 演进链判定 == 实测 ✔
+    ⇒ 结论：PASS（全部计数与绑定自洽）  exit=0

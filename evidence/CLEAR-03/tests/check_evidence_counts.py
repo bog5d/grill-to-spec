@@ -28,6 +28,12 @@
    （防止再出现"把 SPEC_LIFECYCLE.md 的 blob 标成 README.md"这类顺序错绑）。
 4. **PR#2 四产物演进链正确**：`raw/pr2_blob_evolution.txt` 里的 SAME/DIFFERS 判定
    与实测 blob 逐字一致。
+5. **★ 现在时陈旧计数不得残留（第十轮独立复核坐实后新增）**：散文里凡是带
+   「当前 / 目前 / 此刻 / 现在 / 现状 / 仍为 / 仍是 / 最新」这类**现在时标记**的
+   规模叙述，其**紧随其后的第一个**「N 个文件」计数**必须等于实测证据集规模**。
+   ⇒ 历史 RUN 的旧计数（如 RUN C 的 27）可以保留在**历史语境内**，
+   但**不得**出现在「当前 PR head / 当前证据集」这种现在时断言里。
+   （第十轮复核坐实的 3 条缺陷中有 2 条正是这种「现在时陈旧计数」。）
 
 退出码
 ------
@@ -84,6 +90,19 @@ NOTES: list[str] = []
 #: （⇒ 既是真门禁记录，也不是凭空数字）。
 COUNT_MARKER = "CLEAR-03-EVIDENCE-COUNT"
 
+#: **现在时标记**（判据 1h 用）。
+#:
+#: 背景（第十轮独立复核坐实）：`security_gate.log` 与 `report.md` 曾用现在时
+#: 把当前 PR head 的证据集写成 27，而同一 head 实测 29。
+#: 判据 1b/1c 只读哨兵、判据 1e 只要求「历史计数能在日志找到实跑记录」
+#: ⇒ **拦截不了**「现在时 + 陈旧计数」这种叙述漂移（脚本 PASS 与散文现状矛盾）。
+#:
+#: 做法：把散文按句（`。` / `；` 为边界）切段；凡是段首出现现在时标记，
+#: 就取该标记之后**第一个**「N 个文件」计数，并要求它 == 实测证据集规模。
+#: 这样：历史 RUN 的旧计数留在历史语境内不误报；现在时却写旧计数必报 FAIL。
+PRESENT_MARKER_RE = re.compile(r"当前|目前|此刻|(?<!出)现在|现状|仍为|仍是|最新")
+COUNT_WITH_UNIT_RE = re.compile(r"(\d+)\s*\**\s*个文件")
+
 
 def read_marker(text: str) -> int | None:
     """读机器可读计数哨兵 `<!-- CLEAR-03-EVIDENCE-COUNT: N -->`。"""
@@ -109,6 +128,28 @@ def evidence_layer_counts(gate_log: str) -> list[int]:
         m = re.search(r'"staged_files":\s*(\d+)', block)
         if m:
             out.append(int(m.group(1)))
+    return out
+
+
+def present_tense_count_claims(text: str) -> list[tuple[str, int, str]]:
+    """散文里「现在时标记 + 紧随其后的第一个计数」的断言。
+
+    返回 [(现在时标记, 声称的计数, 所在句子片段)]。
+    句子边界取 `。` / `；`（**不**取换行 ⇒ 跨行的现在时断言同样能被抓到，
+    这正是第十轮复核坐实的那种写法）。
+    """
+    out: list[tuple[str, int, str]] = []
+    for m in PRESENT_MARKER_RE.finditer(text):
+        end = len(text)
+        for stop in ("。", "；"):
+            i = text.find(stop, m.end())
+            if i != -1:
+                end = min(end, i)
+        window = text[m.end():end]
+        c = COUNT_WITH_UNIT_RE.search(window)
+        if c:
+            excerpt = text[max(0, m.start() - 20): min(len(text), end)][:160].replace("\n", " ")
+            out.append((m.group(0), int(c.group(1)), excerpt))
     return out
 
 
@@ -173,6 +214,11 @@ def check_evidence_count() -> int | None:
         p.relative_to(REPO_ROOT).as_posix()
         for p in EVIDENCE_DIR.rglob("*")
         if p.is_file()
+        # 排除 Python 运行时产物：它们不在 git 树里（`git ls-tree` 不含），
+        # 若计入会让实测规模与门禁实跑口径不一致（实测踩坑：一次 import 产生
+        # `tests/__pycache__/*.pyc` 就把实测规模从 29 顶成 30）。
+        and "__pycache__" not in p.parts
+        and p.suffix != ".pyc"
     )
     actual = len(files)
 
@@ -270,6 +316,27 @@ def check_evidence_count() -> int | None:
             fail(f"{name} 含本机绝对路径 {sorted(set(hits))[:3]}（红线：证据层不得泄漏本机路径）")
     if not FAILURES:
         NOTES.append("证据层三个登记文件均无本机绝对路径 ✔")
+
+    # 1h. ★ 现在时陈旧计数（第十轮独立复核坐实后新增）
+    #     散文里带现在时标记的规模断言，其第一个「N 个文件」必须 == 实测。
+    drift_hits = 0
+    for name, text in (
+        ("report.md", report_md),
+        ("change_surface_attribution.md", attribution),
+        ("security_gate.log", gate_log),
+    ):
+        for marker, claimed, excerpt in present_tense_count_claims(text):
+            if claimed != actual:
+                drift_hits += 1
+                fail(
+                    f"{name} 存在**现在时陈旧计数**：标记「{marker}」后紧跟的计数 "
+                    f"= {claimed} 个文件，但实测证据集规模 = {actual} 个文件"
+                    f"（第十轮独立复核坐实的同类缺陷；原文片段：…{excerpt}…）"
+                )
+    if drift_hits == 0:
+        NOTES.append(
+            f"三个登记文件均无「现在时 + 陈旧计数」断言（现在时计数均 == 实测 {actual}）✔"
+        )
 
     return actual
 
@@ -403,6 +470,7 @@ def main() -> int:
     n = check_evidence_count()
     if n is not None:
         print(f"[判据 1] 证据集规模实测 = {n} 个文件")
+    print("[判据 1h] 现在时陈旧计数拦截（散文现状叙述 == 实测）")
     check_pr_change_surface(args.base)
     print("[判据 2] PR 改动面计数自洽")
     check_pr2_blob_binding()
