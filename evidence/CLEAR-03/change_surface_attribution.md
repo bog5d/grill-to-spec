@@ -93,8 +93,8 @@ gh api repos/bog5d/grill-to-spec/commits/main -q .sha
 **隔离后实测（同一门禁、同一把尺）**：
 
 * 代码候选面：RUN K（与 RUN A 同尺）→ 25 paths、`protected_touches` = []、status PASS、exit=0（原 RUN A 为 26 paths / PROTECTED_PATH / exit=2）。
-* 证据层：RUN M（与 RUN C–J 同尺）→ 29 files、status PASS、exit=0。
-* **段头计数（2026-12-24 第 13 轮复核后实测）**：被复核候选 `dcb6512c…` 的 `security_gate.log` 实测 **12 个** `===== RUN <字母>` 段头（RUN A–I、K、L），且**没有任何 `RUN J` 段头**（第 12 轮返修的实跑段被误标为 `RUN L`，造成两个 `RUN L` 段头）⇒ 本轮把该段按其正文口径（“RUN J 相对 RUN I”）改标为 `RUN J`，并对改写后的内容复跑一次门禁续为 **RUN M** ⇒ 段头 **13 个**、字母唯一（A–M），可复跑命令 `grep -c '^===== RUN ' evidence/CLEAR-03/security_gate.log`。
+* 证据层：RUN M（与 RUN C–J 同尺）→ 29 files、status PASS、exit=0；第 15 轮返修后的同尺复跑续为 **RUN N** → 29 files、status PASS、exit=0（原始输出见 `security_gate.log` 的 RUN N 段）。
+* **段头计数（2026-12-24 第 13 轮复核后实测）**：被复核候选 `dcb6512c…` 的 `security_gate.log` 实测 **12 个** `===== RUN <字母>` 段头（RUN A–I、K、L），且**没有任何 `RUN J` 段头**（第 12 轮返修的实跑段被误标为 `RUN L`，造成两个 `RUN L` 段头）⇒ 本轮把该段按其正文口径（“RUN J 相对 RUN I”）改标为 `RUN J`，并对改写后的内容复跑一次门禁续为 **RUN M** ⇒ 该轮段头 **13 个**、字母唯一（A–M），可复跑命令 `grep -c '^===== RUN ' evidence/CLEAR-03/security_gate.log`（★ 该计数为**第 13 轮当时**的口径；第 15 轮返修后再复跑续为 **RUN N** ⇒ 当前段头 **14 个**、字母唯一（A–N））。
 * CI 四步等价实跑（基线 workflow 的 4 个 step 在候选树上）：unittest `-p test_check_gccseg.py` → Ran 14 tests OK；valid fixture → exit 0；V3.8 正例 → exit 0；V3.8 负例 → exit 1（按预期失败）。
 
 ★ **诚实边界**：隔离只解决「本 PR 不得携带未授权的受保护路径改动」这一条；PR#17 的 CI 挂接改动仍需 Owner 授权（G2 未因隔离而关闭，只是回归 PR#17 的原授权门）。基线 workflow 的测试发现模式为 `-p test_check_gccseg.py`，故 `tests/test_goal_lock.py` 的单测不再被 CI 触发（缺口 G7 的间接覆盖随之失去，见 `inheritance.md` 的 G7 行）。

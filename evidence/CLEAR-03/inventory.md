@@ -4,15 +4,16 @@
 - 责任仓（唯一写者）：`bog5d/grill-to-spec`｜本席工作树（仓内相对定位）：`gm-wt/clear-03`（分支 `feat/CLEAR-03`）
 - 基线 SHA：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（= `origin/main` HEAD，`ls-remote` 与 API 双回读一致）
 - 候选 SHA（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（集成提交，PR#18 内）
-- **本证据集与代码候选的关系**：承载本证据集（`evidence/CLEAR-03/**`）的提交是 `96af2f63e7af…`
-  的**后继**（只追加 evidence/CLEAR-03/**，不改任何候选代码）。当前 PR head 用下列命令回读
-  （**签署新鲜度以该值为准**，本文件不内嵌自身 commit 的 SHA，避免自指失真）：
+- **本证据集与代码候选的关系（★ 第 15 轮独立复核 finding1 的改写；历史语境）**：承载本证据集（`evidence/CLEAR-03/**`）的提交是历史代码候选 `96af2f63e7af…` 的**后继**。
+- ★ **历史语境 · 已作废的旧断言**：本段原文写「只追加 evidence/CLEAR-03/**，不改任何候选代码」。
+- ★ **历史语境 · 已作废的旧断言（续）**：原文并要求 `git diff --name-only 96af2f63e7af..<head>` 的结果「应全部落在 evidence/CLEAR-03/ 之下」。
+- ★ **该旧断言在受保护路径隔离之后不再成立**（隔离提交把 `.github/workflows/scp-harness-gate.yml` 还原为基线内容）⇒ 本文件不再以现在时复述它。
+- ★ **实测口径（机械可复跑，非断言）**：`git diff --name-only 96af2f63e7af7dae24be257585dfbcf4023714a1..<PR head>` = **30 个路径** = **29 个 `evidence/CLEAR-03/` 文件** + **1 个 `.github/workflows/scp-harness-gate.yml`**（= 隔离动作本身）。
+- ★ **实测口径（机械可复跑，非断言）**：`git diff --name-only 1e7041534d2d4d258ea859ba6bd8c5664e29137a..<PR head>` = **54 个文件**，其中 `.github/` 命中数 = **0**（隔离后本 PR 不再触碰受保护路径）。
+- ★ **head 回读口径（不内嵌自身 commit 的 SHA，避免自指失真）**：PR head 用下列命令实时回读，**签署新鲜度以该值为准**；仓内一律不写死 now-tense 的 head SHA（自指哈希不可计算，且司仓代提交后 head 必然前移）：
   ```bash
   gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha
   ```
-  该 head 提交与代码候选之间**只差 evidence/CLEAR-03/** 的追加，可用
-  `git diff --name-only 96af2f63e7af7dae24be257585dfbcf4023714a1..<head>` 机械核验（结果应全部落在
-  `evidence/CLEAR-03/` 之下）。
 - 候选分支 `feat/CLEAR-03` **已推送为 PR#18**，**未合入 main**（`main` head 仍为 `1e704153…`）。
 - 快照时间：2026-12-23｜事实源：`gh api` 原始返回落盘于 `evidence/CLEAR-03/raw/`（`prs_all.json` / `branches_all.json` / `issues_all.json` / `pr12..17.json` / `pr*_files.json` / `merged_ancestry.txt` / `merged_content_presence.txt` / `releases_tags.txt`）
 - 裁定口径：A=已正式交付｜B=有价值且未交付（本轮已排动作）｜C=被更新版本完整继承｜D=待验证/冲突/缺授权｜E=无继续维护价值（本仓无 E 资产，见 §4）

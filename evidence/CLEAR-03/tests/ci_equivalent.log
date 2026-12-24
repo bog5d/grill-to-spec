@@ -1,4 +1,58 @@
-# CI-equivalent run of .github/workflows/scp-harness-gate.yml steps (python 3.11)
+# CLEAR-03 · CI 运行记录（两段，口径分离；第 15 轮独立复核 finding3 的改写）
+#
+# ★ **历史语境更正（第 15 轮独立复核，绑定 head `302996e3c166b0c82d380f40861a48eeee8101b9`，verdict=FAIL，finding3）**：
+# 本文件原抬头写「CI-equivalent run of `.github/workflows/scp-harness-gate.yml` steps」，
+# 而正文里的命令是**受保护路径隔离之前**的全量发现模式 `unittest -p 'test_*.py'`（登记 Ran 37）
+# ⇒ 「当前 CI 等价运行」这一说法在隔离之后**不再成立**（隔离把该 workflow 还原为基线内容，
+# 基线 workflow 的测试发现模式是 `-p test_check_gccseg.py`，不是 `-p 'test_*.py'`）。
+# ⇒ 本文件自本轮起分两段登记，**不得再把第 1 段称作当前 CI 等价运行**：
+#   · **第 1 段（历史）**：隔离前的全量单测运行（`-p 'test_*.py'` ⇒ Ran 37，登记属实）；
+#   · **第 2 段（本轮实跑）**：当前候选 workflow 的**实际**发现模式与其在本轮候选树上的实跑结果。
+#
+# ── 第 2 段（本轮实跑）：当前候选 workflow 的实际发现模式与结果 ────────────────────
+# 实测来源：`git show <当前候选>:.github/workflows/scp-harness-gate.yml`（第 28 行原文）
+#   python -m unittest discover -s tests -p test_check_gccseg.py -v
+# ⇒ 由此得到的**当前 CI 真实覆盖口径**（与 `report.md` 第 3 项、`inheritance.md` 的 G7 一致）：
+#   · CI **直接触发**：`tests/test_check_gccseg.py`（本段实跑 Ran 14 tests / OK / exit=0）；
+#   · CI **不再触发**：`tests/test_goal_lock.py`（隔离前被 `-p 'test_*.py'` 间接覆盖，
+#     隔离后连间接覆盖也失去）⇒ 只能表述为**本地全量自测**，**不得**表述为 CI 覆盖；
+#   · `scripts/check_goal_invariants.py` / `scripts/check_goal_lock.py` 两个 CLI
+#     **未被 CI 门禁直接调用**（见 `report.md` 第 3 项与 G7）。
+$ python -m unittest discover -s tests -p test_check_gccseg.py -v
+test_heartbeat_only_cannot_claim_autonomous_100 (test_check_gccseg.TestGCCSEG.test_heartbeat_only_cannot_claim_autonomous_100) ... ok
+test_legacy_contract_blocked_when_v38_enforced (test_check_gccseg.TestGCCSEG.test_legacy_contract_blocked_when_v38_enforced) ... ok
+test_missing (test_check_gccseg.TestGCCSEG.test_missing) ... ok
+test_missing_target_link_rejected (test_check_gccseg.TestGCCSEG.test_missing_target_link_rejected) ... ok
+test_unverified_claim (test_check_gccseg.TestGCCSEG.test_unverified_claim) ... ok
+test_v38_outcome_contract (test_check_gccseg.TestGCCSEG.test_v38_outcome_contract) ... ok
+test_valid (test_check_gccseg.TestGCCSEG.test_valid) ... ok
+test_bypass_not_rejected (test_check_gccseg.TestGoalInvariants.test_bypass_not_rejected) ... ok
+test_direct_api_even_if_other_tests_green (test_check_gccseg.TestGoalInvariants.test_direct_api_even_if_other_tests_green) ... ok
+test_missing_or_duplicate_invariant (test_check_gccseg.TestGoalInvariants.test_missing_or_duplicate_invariant) ... ok
+test_removed_capability (test_check_gccseg.TestGoalInvariants.test_removed_capability) ... ok
+test_structural_positive (test_check_gccseg.TestGoalInvariants.test_structural_positive) ... ok
+test_unknown_review_or_missing_trace (test_check_gccseg.TestGoalInvariants.test_unknown_review_or_missing_trace) ... ok
+test_untrusted_baseline_rewrite (test_check_gccseg.TestGoalInvariants.test_untrusted_baseline_rewrite) ... ok
+----------------------------------------------------------------------
+Ran 14 tests in 0.002s
+
+OK
+exit=0
+
+$ python scripts/check_gccseg.py examples/gccseg/valid.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ python scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-goal-aligned.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ if python scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-heartbeat-false-pass.json; then echo 'FAIL: false 100% allowed'; exit 1; fi
+FAIL: metric[0] failed/unproven but awarded points; metric[1] failed/unproven but awarded points; metric[2] isolated pass overclaims points; 100%/VERIFIED requires every hard gate PASS; hard_gate[1] PASS without evidence
+exit=0
+
+# ── 第 1 段（历史）：受保护路径隔离之前的全量单测运行 ──────────────────────────────
+# ★ 历史语境：本段记录的是**隔离前**（workflow 仍为 PR#17 的 `-p 'test_*.py'` 发现模式时）
+#   的本地全量单测运行，登记 Ran 37 属实；它**不是**当前候选 workflow 的 CI 等价运行
+#   （当前候选 workflow 的实际发现模式 = `-p test_check_gccseg.py`，见第 2 段）。
 $ python -m unittest discover -s tests -p 'test_*.py' -v
 ----------------------------------------------------------------------
 Ran 37 tests in 0.003s

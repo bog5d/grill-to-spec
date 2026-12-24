@@ -61,6 +61,6 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 
 ★ **口径更正（本轮）**：上表各行哈希的**可复核命令**是
 `git diff <commit>^1 <commit> | shasum -a 256`（合计行为 `git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | shasum -a 256`）。
-此前登记的哈希取自 `git show <commit> | shasum -a 256` —— **merge commit 的默认 `git show` 不含 patch**（只输出提交头），故那组值**不是 patch 的哈希**，无法用「patch SHA-256」复核 ⇒ 本轮已全部重算并改为上列可复核口径。
+此前登记的哈希取自 `git show <commit> | shasum -a 256` —— **merge commit 的默认 `git show` 不含 patch**（只输出提交头），故那组值**不是 patch 的哈希**，无法用「patch SHA-256」复核 ⇒ 本轮逐条重算并改为本文件 §4 表内 5 行（4 个集成提交 + 合计行）的可复核口径。
 
 完整逐行增删：`raw/diff_summary.txt`。

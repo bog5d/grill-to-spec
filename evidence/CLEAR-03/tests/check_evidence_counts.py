@@ -56,6 +56,27 @@
    只允许出现在 PR#18 正文与 Issue#19；本判据回读 Issue#19 正文并登记其是否绑定
    实时 head，**仅作 NOTE 记录**，不因 Issue 侧未改绑而让本脚本 exit=1
    （Issue 侧改绑由司仓执行，不属本脚本职责）。
+9. **★ 完备性断言守卫（第 15 轮独立复核 finding2 后新增；判据 1m）**：凡
+   「已全部改写 / 全部一致 / 均已消解 / 都已经正 / 已全部消除」这类**整体性自述**，
+   脚本必须能**机械列出**它所声称覆盖的**具体文件 + 位置**；无法机械核对者一律 FAIL。
+   ⇒ 每条完备性断言所在行必须含**具体文件引用**（`*.md` / `*.log` / `*.py` /
+   `*.json` / `*.txt` 或「本文件 / 本表 / NOTE X / 第 N 行」）；
+   ⇒ 且它所引用的**仓内登记文件**必须在判据 1i（now-tense SHA）与判据 1n
+   （同源范围断言）下**干净** ⇒ 「清单与实际改动不符」即 FAIL。
+10. **★ 同源范围断言穷举（第 15 轮独立复核 finding1 后新增；判据 1n）**：扫描
+    **全部登记文件 + PR#18 正文 + Issue#19**，命中「只追加 `evidence/CLEAR-03/**`」
+    「只差 `evidence/CLEAR-03/**`」「应全部落在 `evidence/CLEAR-03/` 之下」等同源
+    范围断言时**逐处输出文件 + 行号**；凡出现在**现在时语境**（所在行及其上下文
+    2 行内无任何历史/失效标记）⇒ FAIL。
+    ⇒ 本条按**断言类型穷举**，不按文件名单修 ⇒ 上轮漏改 `inventory.md` 抬头会被直接拦截。
+11. **★ CI 覆盖口径一致性（第 15 轮独立复核 finding3/finding4 后新增；判据 1o）**：
+    校验 `report.md`（及 `inheritance.md` 的 G7）关于「哪些测试被 CI 触发」的表述，
+    与**当前候选 workflow 的实际命令**（`git show <候选>:.github/workflows/scp-harness-gate.yml`
+    里的 `-p <发现模式>`）一致；不一致 ⇒ FAIL。
+    ⇒ 具体三条：①`report.md` 必须写出 workflow 的实际 `-p` 模式；
+    ②凡提到某个 `tests/test_*.py` 且带 CI 覆盖措辞的行，必须同时含实际模式
+    或明确的否定措辞（不再被 / 未被 / 失去）；
+    ③实际模式之外的测试文件**不得**被表述为「被 CI 触发」。
 
 退出码
 ------
@@ -167,6 +188,49 @@ REGISTRATION_FILES = (
     "inheritance.md",
     "downstream_references.md",
 )
+
+#: **同源范围断言**（判据 1n 用）。
+#:
+#: 背景（第 15 轮独立复核 finding1）：`inventory.md` 抬头在受保护路径隔离提交之后
+#: 仍以现在时写「只追加 `evidence/CLEAR-03/**`」「只差 `evidence/CLEAR-03/**`」
+#: 「结果应全部落在 `evidence/CLEAR-03/` 之下」⇒ 与实测（30 个路径 = 29 + 1）矛盾。
+#: 上轮只改了**被点名的文件**，同源副本留在了别的文件里 ⇒ 机制级修法 = **按断言类型穷举**。
+SCOPE_ASSERTION_RE = re.compile(
+    r"只追加\s*`?evidence/CLEAR-03/"
+    r"|只差\s*`?evidence/CLEAR-03/"
+    r"|全部落在\s*`?evidence/CLEAR-03/"
+)
+
+#: **历史/失效标记**（判据 1n 用）：命中这些词 ⇒ 该同源范围断言属历史陈述，不判 FAIL。
+SCOPE_HISTORICAL_MARKER_RE = re.compile(
+    r"历史|当时|此前|已作废|作废|上一轮|前一轮|第\s*[0-9一二三四五六七八九十]+\s*轮"
+    r"|该轮|原文写|本段原文|更正|不再成立|已不成立|已被推翻|失效|被实测推翻"
+    r"|复核候选|被复核|断言更正"
+)
+
+#: **完备性断言**（判据 1m 用）：整体性自述（「已全部改写」之类）。
+COMPLETENESS_RE = re.compile(
+    r"(已全部|全部|均已|都已)[^。；\n]{0,16}(改写|改绑|一致|消解|修正|重算|改为|同步|消除|清理)"
+)
+
+#: **具体位置引用**（判据 1m 用）：完备性断言必须落到具体文件 / 位置。
+FILE_REF_RE = re.compile(
+    r"[A-Za-z0-9_./-]+\.(?:md|log|py|json|txt|yml)"
+    r"|本文件|本表|NOTE\s+[A-Z]|第\s*\d+\s*[–\-—~]?\s*\d*\s*行"
+)
+
+#: **CI 覆盖措辞**（判据 1o 用）与**测试文件引用**。
+CI_COVERAGE_RE = re.compile(r"CI\s*触发|CI\s*覆盖|间接覆盖|CI\s*门禁|单测覆盖|被\s*CI")
+TEST_FILE_RE = re.compile(r"tests/(test_[A-Za-z0-9_]+\.py)")
+#: **否定措辞**（判据 1o 用）：CI 覆盖句若带这些词，说明它是在说「不再被 CI 触发」。
+CI_NEGATION_RE = re.compile(r"不再被|未再被|未被|失去|未触发|不得")
+
+#: **PR#18 正文的 head 占位符**（判据 1j 用）。
+#:
+#: 背景（第 15 轮返修单交付契约）：now-tense 的 head 绑定**不得写死新的 head SHA**
+#: （司仓代提交后 head 必然前移 ⇒ 必然陈旧）⇒ 正文改用占位符，由司仓按回读值改绑；
+#: 任何**字面**的 now-tense 陈旧 SHA 仍按判据 1j 判 FAIL。
+HEAD_PLACEHOLDER = "{{PR18_HEAD_SHA}}"
 
 #: **现在时「最新实跑 = RUN <字母>」绑定**（判据 1k 用）。
 #:
@@ -335,6 +399,7 @@ def check_pr_body_head_binding(live_head: str | None, pr_body_file: str | None) 
 
     bad: list[tuple[str, str]] = []
     bound = False
+    placeholder = HEAD_PLACEHOLDER in body
     for sent in re.split(r"[。；\n]", body):
         if not sent.strip():
             continue
@@ -358,9 +423,15 @@ def check_pr_body_head_binding(live_head: str | None, pr_body_file: str | None) 
         NOTES.append(
             f"PR#18 正文的现在时 head 绑定 == 实时 head {live_head[:12]}…（来源 {origin}）✔"
         )
+    elif not bad and placeholder:
+        NOTES.append(
+            f"PR#18 正文使用 head 占位符 `{HEAD_PLACEHOLDER}`（来源 {origin}）"
+            f"：由司仓在代提交后按实时回读值改绑；字面 now-tense 陈旧 SHA 命中数 = 0 ✔"
+        )
     elif not bad and not bound:
         fail(
-            f"PR#18 正文未把当前 head 绑定为实时回读值 {live_head[:12]}…（来源 {origin}）"
+            f"PR#18 正文未把当前 head 绑定为实时回读值 {live_head[:12]}…，"
+            f"也未使用占位符 `{HEAD_PLACEHOLDER}`（来源 {origin}）"
         )
 
 
@@ -400,6 +471,194 @@ def check_issue_body_head_binding(issue_body_file: str | None) -> None:
             f"Issue#19 正文未绑定实时 head {live_short}…"
             f"（来源 {origin}；**软校验，不参与退出码**：Issue 侧改绑由司仓执行）"
         )
+
+
+def scope_assertion_hits(text: str) -> list[tuple[int, str]]:
+    """同源范围断言命中（文件内行号 + 原文行）。"""
+    out: list[tuple[int, str]] = []
+    for i, line in enumerate(text.splitlines(), 1):
+        if SCOPE_ASSERTION_RE.search(line):
+            out.append((i, line))
+    return out
+
+
+def now_tense_scope_hits(text: str) -> list[tuple[int, str]]:
+    """**现在时语境**下的同源范围断言（所在行及其上下文 2 行内无历史/失效标记）。"""
+    lines = text.splitlines()
+    out: list[tuple[int, str]] = []
+    for i, line in enumerate(lines, 1):
+        if not SCOPE_ASSERTION_RE.search(line):
+            continue
+        lo = max(0, i - 3)
+        hi = min(len(lines), i + 2)
+        window = "\n".join(lines[lo:hi])
+        if not SCOPE_HISTORICAL_MARKER_RE.search(window):
+            out.append((i, line))
+    return out
+
+
+def now_tense_sha_hits(text: str) -> list[tuple[str, str]]:
+    """（借用判据 1i 的规则）某文件内的 now-tense SHA 绑定命中。"""
+    return present_tense_head_claims(text, honor_historical=False)
+
+
+def fetch_pr_body(pr_body_file: str | None) -> tuple[str, str]:
+    """取 PR#18 正文（优先本地副本，否则 `gh api` 实时回读）。"""
+    if pr_body_file:
+        p = Path(pr_body_file)
+        if p.exists():
+            return p.read_text(encoding="utf-8"), f"file {pr_body_file}"
+        return "", f"file {pr_body_file}（不存在）"
+    r = subprocess.run(
+        ["gh", "api", "repos/bog5d/grill-to-spec/pulls/18", "-q", ".body"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout, "gh api repos/bog5d/grill-to-spec/pulls/18 -q .body"
+
+
+def fetch_issue_body(issue_body_file: str | None) -> tuple[str, str]:
+    """取需求 Issue#19 正文（优先本地副本，否则 `gh api` 实时回读）。"""
+    if issue_body_file:
+        p = Path(issue_body_file)
+        if p.exists():
+            return p.read_text(encoding="utf-8"), f"file {issue_body_file}"
+        return "", f"file {issue_body_file}（不存在）"
+    r = subprocess.run(
+        ["gh", "api", "repos/bog5d/grill-to-spec/issues/19", "-q", ".body"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout, "gh api repos/bog5d/grill-to-spec/issues/19 -q .body"
+
+
+def check_scope_assertions(scope_texts: dict[str, str]) -> None:
+    """判据 1n（第 15 轮独立复核 finding1 后新增）：同源范围断言**逐处穷举**。
+
+    机制级根因：上轮只改了**被点名的文件**，同一句错误断言在别的文件里留了同源副本
+    ⇒ 修法必须按**断言类型**穷举，而不是按文件名单修。
+    """
+    total = 0
+    dirty = 0
+    for origin, text in scope_texts.items():
+        dirty_pairs = set(now_tense_scope_hits(text))
+        for lineno, line in scope_assertion_hits(text):
+            total += 1
+            if (lineno, line) in dirty_pairs:
+                dirty += 1
+                fail(
+                    f"{origin} 第 {lineno} 行存在**现在时同源范围断言**"
+                    f"（第 15 轮独立复核 finding1 的同类缺陷）：…{line.strip()[:150]}…"
+                    f"（该断言在受保护路径隔离之后不再成立；请改为历史语境或写出实测口径）"
+                )
+            else:
+                NOTES.append(
+                    f"{origin} 第 {lineno} 行命中同源范围断言（历史/失效语境，不判 FAIL）："
+                    f"…{line.strip()[:80]}…"
+                )
+    NOTES.append(
+        f"同源范围断言穷举：共命中 {total} 处（现在时语境 {dirty} 处）"
+        f"—— 范围 = 全部登记文件 + PR#18 正文 + Issue#19"
+    )
+
+
+def check_completeness_claims(scope_texts: dict[str, str]) -> None:
+    """判据 1m（第 15 轮独立复核 finding2 后新增）：完备性断言必须**可机械核对**。
+
+    要求：凡「已全部改写 / 全部一致 / 均已消解 / 已全部消除」这类整体性自述，
+    所在行必须能机械列出它声称覆盖的**具体文件 + 位置**；且它引用的仓内登记文件
+    必须在判据 1i / 1n 下干净 ⇒ 「清单与实际改动不符」即 FAIL。
+    """
+    clean_cache: dict[str, bool] = {}
+    hits = 0
+    for origin, text in scope_texts.items():
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if not COMPLETENESS_RE.search(line):
+                continue
+            hits += 1
+            refs = sorted(set(FILE_REF_RE.findall(line)))
+            if not refs:
+                fail(
+                    f"{origin} 第 {lineno} 行存在**无法机械核对的完备性断言**："
+                    f"…{line.strip()[:150]}…"
+                    f"（第 15 轮返修单要求：完备性断言必须落到具体文件/位置，"
+                    f"否则一律 FAIL；请删除或改为逐处清单）"
+                )
+                continue
+            bad_refs: list[str] = []
+            for ref in refs:
+                base = ref.split("/")[-1]
+                if base not in REGISTRATION_FILES:
+                    continue
+                if base not in clean_cache:
+                    txt = scope_texts.get(base, "")
+                    clean_cache[base] = not now_tense_sha_hits(txt) and not now_tense_scope_hits(txt)
+                if not clean_cache[base]:
+                    bad_refs.append(base)
+            if bad_refs:
+                fail(
+                    f"{origin} 第 {lineno} 行的完备性断言与仓内事实不符："
+                    f"它声称覆盖 {bad_refs}，但这些文件在判据 1i / 1n 下**不干净**"
+                    f"（仍有 now-tense head 绑定或现在时同源范围断言）"
+                )
+            else:
+                NOTES.append(
+                    f"{origin} 第 {lineno} 行的完备性断言已落到具体位置 {refs}（供人核对）"
+                )
+    if hits == 0:
+        NOTES.append("未命中任何完备性断言")
+
+
+def workflow_discover_pattern() -> str | None:
+    """当前候选 workflow 的**实际**测试发现模式（`-p <pattern>`）。"""
+    wf = git("show", "HEAD:.github/workflows/scp-harness-gate.yml")
+    if not wf:
+        return None
+    m = re.search(r"unittest\s+discover\s+-s\s+tests\s+-p\s+(\S+)", wf)
+    return m.group(1) if m else None
+
+
+def check_ci_coverage_consistency() -> None:
+    """判据 1o（第 15 轮独立复核 finding3/finding4 后新增）：CI 覆盖口径一致性。
+
+    口径：当前候选 workflow 的实际发现模式 = `-p <pattern>`（从 workflow 原文提取）。
+    ①`report.md` 必须写出该模式；②凡提到某个 `tests/test_*.py` 且带 CI 覆盖措辞的行，
+    必须同时含该模式或明确的否定措辞；③不在该模式之内的测试文件不得被写成「被 CI 触发」。
+    """
+    pattern = workflow_discover_pattern()
+    if not pattern:
+        fail("无法从当前候选的 .github/workflows/scp-harness-gate.yml 提取测试发现模式（`-p`）")
+        return
+    report_md = read("report.md")
+    if f"-p {pattern}" not in report_md:
+        fail(
+            f"report.md 未写出当前候选 workflow 的实际测试发现模式 `-p {pattern}`"
+            f"（第 15 轮独立复核 finding4 的同类缺陷：CI 覆盖口径必须与 workflow 原文一致）"
+        )
+    else:
+        NOTES.append(f"report.md 已写出当前 workflow 的实际发现模式 `-p {pattern}` ✔")
+    for name in ("report.md", "inheritance.md"):
+        text = read(name)
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if not CI_COVERAGE_RE.search(line):
+                continue
+            tests = sorted(set(TEST_FILE_RE.findall(line)))
+            if not tests:
+                continue
+            ok = (f"-p {pattern}" in line) or bool(CI_NEGATION_RE.search(line))
+            if not ok:
+                fail(
+                    f"{name} 第 {lineno} 行提到 {tests} 且带 CI 覆盖措辞，"
+                    f"但既未写出当前 workflow 的实际发现模式 `-p {pattern}`，"
+                    f"也未写明否定措辞（不再被 / 未被 / 失去）"
+                    f"（第 15 轮独立复核 finding4 的同类缺陷；原文片段：…{line.strip()[:150]}…）"
+                )
+            else:
+                NOTES.append(
+                    f"{name} 第 {lineno} 行的 CI 覆盖表述与 `-p {pattern}` 口径一致 ✔"
+                )
 
 
 def last_run_letter(gate_log: str) -> str | None:
@@ -776,6 +1035,19 @@ def main() -> int:
     check_pr_body_head_binding(live, args.pr_body_file)
     print("[判据 1l] 需求 Issue#19 正文 head 绑定（软校验，不参与退出码）")
     check_issue_body_head_binding(args.issue_body_file)
+    scope_texts: dict[str, str] = {name: read(name) for name in REGISTRATION_FILES}
+    pr_body, _ = fetch_pr_body(args.pr_body_file)
+    if pr_body:
+        scope_texts["PR#18 正文"] = pr_body
+    issue_body, _ = fetch_issue_body(args.issue_body_file)
+    if issue_body:
+        scope_texts["Issue#19 正文"] = issue_body
+    print("[判据 1n] 同源范围断言穷举（全部登记文件 + PR#18 正文 + Issue#19）")
+    check_scope_assertions(scope_texts)
+    print("[判据 1m] 完备性断言守卫（必须落到具体文件/位置，且清单与仓内事实相符）")
+    check_completeness_claims(scope_texts)
+    print("[判据 1o] CI 覆盖口径一致性（对照当前候选 workflow 的实际 `-p` 模式）")
+    check_ci_coverage_consistency()
     print()
 
     for nline in NOTES:
