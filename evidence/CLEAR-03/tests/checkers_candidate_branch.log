@@ -1,0 +1,43 @@
+# checkers on candidate branch (feat/CLEAR-03)
+$ python3.11 scripts/check_gccseg.py examples/gccseg/valid.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ python3.11 scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-goal-aligned.json
+PASS: GCCSEG structural + goal alignment contract (not semantic or real-world acceptance)
+exit=0
+$ python3.11 scripts/check_gccseg.py --require-v3-8 examples/gccseg/v38-heartbeat-false-pass.json (expect FAIL)
+FAIL: metric[0] failed/unproven but awarded points; metric[1] failed/unproven but awarded points; metric[2] isolated pass overclaims points; 100%/VERIFIED requires every hard gate PASS; hard_gate[1] PASS without evidence
+exit=1
+$ python3.11 scripts/check_goal_invariants.py --help
+usage: check_goal_invariants.py [-h] --baseline BASELINE --baseline-sha256
+                                BASELINE_SHA256 --candidate CANDIDATE
+
+Companion structural gate; trusted baseline digest comes from outside the
+candidate. References and claimed execution must be verified independently,
+not by this checker.
+
+options:
+  -h, --help            show this help message and exit
+  --baseline BASELINE
+  --baseline-sha256 BASELINE_SHA256
+  --candidate CANDIDATE
+exit=0
+$ python3.11 scripts/check_goal_lock.py --help
+usage: check_goal_lock.py [-h] --baseline BASELINE --baseline-sha256
+                          BASELINE_SHA256 --candidate CANDIDATE --observations
+                          OBSERVATIONS --observations-sha256
+                          OBSERVATIONS_SHA256 --phase
+                          {plan,dispatch,review,complete}
+
+Six-layer companion structural gate. Trust and semantic verification are
+external.
+
+options:
+  -h, --help            show this help message and exit
+  --baseline BASELINE
+  --baseline-sha256 BASELINE_SHA256
+  --candidate CANDIDATE
+  --observations OBSERVATIONS
+  --observations-sha256 OBSERVATIONS_SHA256
+  --phase {plan,dispatch,review,complete}
+exit=0

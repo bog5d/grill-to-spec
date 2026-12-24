@@ -45,3 +45,17 @@ Spike 必须：
 - 时间盒化
 - 有明确结论格式
 - 不演变成正式产品代码
+
+## 采用的强制补充（与 SCP v3.8 兼容）
+
+以下补充复用同一 Goal Contract / GCCSEG，不新增控制面；每条都须先独立评审并合入生效分支后才对新任务生效，存量与在建任务仍按冻结的验收尺：
+
+- [目标不变量与能力继承 V1.0](docs/GOAL_INVARIANT_INHERITANCE.md)：集成、迁移、升级、替换既有资产前先冻结原意、必继承资产与能力基线；伴随检查 `scripts/check_goal_invariants.py`。
+- [六层目标锁定 V1.0](docs/GOAL_LOCK_V1.md) + [十二项开发契约](templates/GOAL_LOCK_CONTRACT.md)：意图、规格、施工、证据、裁决、收敛六层；伴随检查 `scripts/check_goal_lock.py`。
+- [模型能力保护补充](docs/MODEL_CAPABILITY_PRESERVATION.md)：区分硬约束与可选能力，认知类中大型工程按需裸模型业务对照。
+- [统一工程入口](DMYZ.md)：角色识别、派工与接棒入口（V4.2 候选，未合并前不宣称生效）。
+
+## Gate 与证据入口
+
+- 结构检查：`scripts/check_gccseg.py`（3.8 机器契约）、`scripts/check_goal_invariants.py`、`scripts/check_goal_lock.py`。
+- 结构 PASS 不等于语义或真实业务验收；语义由独立 Reviewer 与真实业务证据给出。

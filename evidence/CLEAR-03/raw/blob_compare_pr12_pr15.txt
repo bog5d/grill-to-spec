@@ -1,0 +1,26 @@
+# blob compare PR#12 head vs PR#15 head (equivalence evidence for judgment C)
+DIFFERENT  DMYZ.md  pr12=f11d318e694c8192cd75ce85fe6627210742199a  pr15=4216d85267615124745766d10b0132cfbe3465fe
+EQUIVALENT  docs/AI_CAPABILITY_ROUTING.md  pr12=e3c2fd00bf857124d61014fd315066f64f4c59ab  pr15=e3c2fd00bf857124d61014fd315066f64f4c59ab
+EQUIVALENT  docs/CONSTRUCTION_INSTRUCTION.md  pr12=dbcec9fbe3f3ceacc3898c905b975c9489d84f09  pr15=dbcec9fbe3f3ceacc3898c905b975c9489d84f09
+EQUIVALENT  docs/DMYZ_ENGINEERING.md  pr12=f51761ed6ec7add0a9bb22a75f3c102c6d2225cd  pr15=f51761ed6ec7add0a9bb22a75f3c102c6d2225cd
+
+# branch heads (2026-12-23 snapshot)
+origin 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+origin/dmyz-v4-1-capability-preservation 58c57f6bbee5f3b144f291dee6ee68fef619df12
+origin/docs/blackbox-seal-future-only-20261108 8c3d289252664285f11b2cced30dcfaa1caa6a12
+origin/docs/delivery-closure-risk-tiered edda7be151291dcefa172852f4cc5d41628800ab
+origin/docs/dmyz-v4-unified-engineering e8b22bbcb23a38782a6880d24962d5f9a79b3c6a
+origin/docs/independent-supervisor-v0.1-20261015 4304552d4c0e79f223546775833d699d7500a4a6
+origin/feat/goal-invariant-inheritance-20261207 c465ff3dce4405dc72905d924958a40951d28d3f
+origin/feat/lifecycle-roadmap-v02 cffaea469c412d7327e1d2d28cd04164b7765f40
+origin/feat/project-lifecycle-roadmap-20260928 1ae1bf7bb7b653066e3e66080b383065562d5bdf
+origin/feat/project-roadmap-lifecycle 4e74f0544b1d5b26de5e0f9085a73e76c49cb545
+origin/feat/scp-v3-7-harness ca35abdaaa60c6c83c81c76be50cfe102791c8e0
+origin/feat/scp-v3-8-goal-alignment-incident 40316b00f6991691f3bb4f4197cfa9c9fac9f28e
+origin/feat/six-layer-goal-lock-v1 2449011430b62249254c2e202d97bc17341fed2d
+origin/fix/lifecycle-roadmap-contract 445b1c537b9249ad962814331a33a10f93ef1b6e
+origin/fix/v38-reusable-gate-pin 68812faacdbb7a8284e8a4ed159b40163cae65c4
+origin/main 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+origin/policy/cross-device-agent-dispatch-20261108 d5025fb3e82f232e1c3190da0211ed7c9f019509
+origin/policy/model-capability-no-degradation-20261201 178d384af98de791af76e5056116f21c759a758f
+origin/wp-d-ask-less-escalation 64b43251cd758d7bc01f96750afe6dcb1eeb1ecb

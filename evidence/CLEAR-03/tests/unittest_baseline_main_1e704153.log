@@ -1,0 +1,13 @@
+test_heartbeat_only_cannot_claim_autonomous_100 (test_check_gccseg.TestGCCSEG.test_heartbeat_only_cannot_claim_autonomous_100) ... ok
+test_legacy_contract_blocked_when_v38_enforced (test_check_gccseg.TestGCCSEG.test_legacy_contract_blocked_when_v38_enforced) ... ok
+test_missing (test_check_gccseg.TestGCCSEG.test_missing) ... ok
+test_missing_target_link_rejected (test_check_gccseg.TestGCCSEG.test_missing_target_link_rejected) ... ok
+test_unverified_claim (test_check_gccseg.TestGCCSEG.test_unverified_claim) ... ok
+test_v38_outcome_contract (test_check_gccseg.TestGCCSEG.test_v38_outcome_contract) ... ok
+test_valid (test_check_gccseg.TestGCCSEG.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+exit=0

@@ -1,0 +1,16 @@
+# merged-PR ancestry + content presence in main (git merge-base --is-ancestor / git cat-file)
+# ★ 2026-12-24 修正（复核第 5 轮坐实的 high 缺陷）：本文件原以 **浅克隆**（--is-shallow-repository=true）
+#   执行 `git merge-base --is-ancestor`，对 PR#1–#7 误报 ancestor_of_main=no。
+#   本轮已 `git fetch --unshallow`（现 --is-shallow-repository=false）后**全量重算**，并逐条加 `on_first_parent` 交叉判定。
+#   复核命令（可复现）：git fetch --unshallow origin && git rev-parse --is-shallow-repository
+#   base(main HEAD)=1e7041534d2d4d258ea859ba6bd8c5664e29137a
+PR#1 merge_commit=def8da5b73a7b74739924db82d9c5cd90d747ea6 ancestor_of_main=yes on_first_parent=yes
+PR#2 merge_commit=32f9ec7fe430f9fa608b97274366e36729e6f532 ancestor_of_main=yes on_first_parent=yes
+PR#3 merge_commit=8408b36bf2f8113d6821a898a98fbbef9a5ca006 ancestor_of_main=yes on_first_parent=yes
+PR#4 merge_commit=a7a7c198e39316e212d2915f6abc47591952bb20 ancestor_of_main=yes on_first_parent=yes
+PR#5 merge_commit=32c7850cb3cf3b8329de26daa56258e2344d9c99 ancestor_of_main=yes on_first_parent=yes
+PR#6 merge_commit=e5917e07f8e324a371d1cd57c33063a4556ee9f0 ancestor_of_main=yes on_first_parent=yes
+PR#7 merge_commit=49e05357a7e6aa6190283a47a9215b17615049d6 ancestor_of_main=yes on_first_parent=yes
+PR#8 merge_commit=d14327c6de89e1afa2fca081f7bf984577a7e5ca ancestor_of_main=yes on_first_parent=yes
+PR#10 merge_commit=2d9135753b5a94b02ba38cc154a829a4b9a571bd ancestor_of_main=yes on_first_parent=yes
+PR#13 merge_commit=28b2db7bdf3d81922c841ce81ccf4d39ec9044af ancestor_of_main=yes on_first_parent=yes
