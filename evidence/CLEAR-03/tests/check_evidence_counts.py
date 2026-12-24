@@ -34,17 +34,28 @@
    ⇒ 历史 RUN 的旧计数（如 RUN C 的 27）可以保留在**历史语境内**，
    但**不得**出现在「当前 PR head / 当前证据集」这种现在时断言里。
    （第十轮复核坐实的 3 条缺陷中有 2 条正是这种「现在时陈旧计数」。）
-6. **★ 现在时陈旧 head 不得残留（第十一轮独立复核坐实后新增）**：登记文件里凡是带
+6. **★ 仓内一律禁用「现在时 + 40 位 SHA」的 head 绑定（第 12 轮复核返修后收口）**：
+   登记文件（`report.md` / `change_surface_attribution.md` / `security_gate.log` /
+   `inventory.md` / `inheritance.md` / `downstream_references.md`）里凡是**同时**出现
    **现在时标记**（当前 / 最新 / 现在 / 现状 / 目前 / 此刻 / 本候选 / 实时回读 / 现为）
-   的句子中出现 40 位 SHA，则该 SHA **必须等于实时回读的 PR head**。
-   ⇒ 句子里带**历史标记**（历史 / 当时 / 此前 / 上一候选 / 前一轮 / 第 N 轮 / 该轮 /
-   轮次 / 复核对象 / 复核候选 / 已作废 / 作废）时判为**历史语境**，不计。
-   （第十一轮复核坐实：PR 正文与登记文件把**已作废** head 当成当前 head。）
+   **与** 40 位 SHA 的句子 ⇒ **一律 FAIL，命中数必须为 0**。
+   ⇒ 本判据**对历史语境不设豁免**（带「历史 / 当时 / 此前 / 第 N 轮 / 该轮 / 已作废 …」
+   的句子同样算命中）：仓内措辞一律改成历史语境（轮次 + 被复核候选 SHA + 已被后续提交取代）。
+   **机制级根因**：仓内文件无法绑定「包含自身的那个 commit 的 SHA」（自指哈希不可计算），
+   且司仓代提交后 head 必然前移 ⇒ 仓内任何 now-tense 的 head 绑定**立即变陈旧**。
+   ⇒ now-tense 的 head 绑定**只允许**出现在 PR#18 正文与需求 Issue#19（GitHub 侧，
+   由司仓在代提交后即时改绑）。
+   （第十一轮复核坐实：PR 正文与登记文件把**已作废** head 当成当前 head；
+   第十二轮复核坐实：仓内登记文件把**当轮被复核候选**当现在时 head 绑定。）
 7. **★ PR#18 正文的 head 绑定必须等于实时回读 head（第十一轮独立复核坐实后新增）**：
    读取 PR 正文（`gh api repos/bog5d/grill-to-spec/pulls/18 -q .body`，
    或 `--pr-body-file <file>` 离线复核），正文中**现在时**绑定的 40 位 SHA 必须
    == 实时回读的 PR head；且正文必须**存在**一处现在时绑定 == 该 head
    （否则报「PR 正文未把当前 head 绑定为实时回读值」）。
+8. **★ 需求 Issue#19 的 head 绑定（软校验，不参与退出码）**：now-tense 的 head 绑定
+   只允许出现在 PR#18 正文与 Issue#19；本判据回读 Issue#19 正文并登记其是否绑定
+   实时 head，**仅作 NOTE 记录**，不因 Issue 侧未改绑而让本脚本 exit=1
+   （Issue 侧改绑由司仓执行，不属本脚本职责）。
 
 退出码
 ------
@@ -118,17 +129,43 @@ COUNT_WITH_UNIT_RE = re.compile(r"(\d+)\s*\**\s*个文件")
 #: **40 位 SHA**（head 绑定判据 1i / 1j 用）
 SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 
+#: **截断式 SHA 片段**（≥8 位十六进制，判据 1i 用）。
+#:
+#: 背景（第 12 轮复核返修）：登记文件里还有一类**同义**的 now-tense head 绑定 ——
+#: 「当前候选 head（实时回读）：`96af2f63e7af…`」这种**截断 SHA** 写法。
+#: 它与 40 位 SHA 是同一个语义（绑定 head），必须一并禁用。
+HEX_TOKEN_RE = re.compile(r"\b[0-9a-f]{8,40}\b")
+
+#: 句子若同时提到 head / SHA，则其中的十六进制片段按「SHA 片段」从严处理。
+HEAD_WORD_RE = re.compile(r"head|SHA|候选|提交", re.IGNORECASE)
+
 #: **现在时标记**（head 绑定判据 1i / 1j 用）。
 #:
 #: 背景（第十一轮独立复核坐实）：PR#18 正文与登记文件把**已作废**的 head
 #: 当成「当前 head」来绑定；第十轮的判据 1h 只管「N 个文件」计数，
 #: **管不到 head 绑定** ⇒ 脚本 PASS 与现状叙述互相矛盾。
-PRESENT_HEAD_MARKER_RE = re.compile(r"当前|最新|(?<!出)现在|现状|目前|此刻|本候选|实时回读|现为")
+PRESENT_HEAD_MARKER_RE = re.compile(r"当前|最新|(?<!出)现在(?!时)|现状|目前|此刻|本候选|实时回读|现为")
 
 #: **历史标记**（head 绑定判据 1i / 1j 用）：带这些词的句子判为历史语境，不计漂移。
+#:
+#: ★ 第 12 轮收口后，判据 1i **不再使用**历史标记做豁免（仓内一律禁用 now-tense
+#: SHA 绑定措辞）；本正则只保留给判据 1j（PR#18 正文）与判据 1l（Issue#19 软校验）使用。
 HISTORICAL_MARKER_RE = re.compile(
     r"历史|当时|此前|已作废|作废|上一候选|前一轮|上一轮|第\s*[一二三四五六七八九十\d]+\s*轮"
     r"|该轮|轮次|复核对象|复核候选"
+)
+
+#: **仓内登记文件**（散文层，判据 1i 扫描范围）。
+#:
+#: 只含**人工撰写的登记/说明文件**；`raw/**`（GitHub API 原始返回）与 `tests/*.log`
+#: （工具原始输出）不承载人工断言，不纳入扫描。
+REGISTRATION_FILES = (
+    "report.md",
+    "change_surface_attribution.md",
+    "security_gate.log",
+    "inventory.md",
+    "inheritance.md",
+    "downstream_references.md",
 )
 
 #: **现在时「最新实跑 = RUN <字母>」绑定**（判据 1k 用）。
@@ -203,10 +240,12 @@ def live_pr_head() -> str | None:
     return local if re.fullmatch(r"[0-9a-f]{40}", local) else None
 
 
-def present_tense_head_claims(text: str) -> list[tuple[str, str]]:
+def present_tense_head_claims(text: str, honor_historical: bool = True) -> list[tuple[str, str]]:
     """登记文件里「现在时句子 + 40 位 SHA」的绑定断言。
 
-    返回 [(sha, 句子片段)]。句子里带**历史标记**的判为历史语境，不计。
+    返回 [(sha, 句子片段)]。`honor_historical=True` 时，句子里带**历史标记**的
+    判为历史语境、不计（判据 1j 用）；`honor_historical=False` 时**不做任何豁免**
+    ⇒ 命中即违规（判据 1i 用：仓内一律禁用 now-tense 的 SHA 绑定措辞）。
     """
     out: list[tuple[str, str]] = []
     for sent in re.split(r"[。；\n]", text):
@@ -214,33 +253,58 @@ def present_tense_head_claims(text: str) -> list[tuple[str, str]]:
             continue
         if not PRESENT_HEAD_MARKER_RE.search(sent):
             continue
-        if HISTORICAL_MARKER_RE.search(sent):
+        if honor_historical and HISTORICAL_MARKER_RE.search(sent):
             continue
         for m in SHA_RE.finditer(sent):
             out.append((m.group(0), sent.strip()[:160]))
     return out
 
 
-def check_head_bindings(live_head: str | None) -> None:
-    """判据 1i：登记文件里现在时绑定的 head 必须 == 实时回读 head。"""
-    if live_head is None:
-        NOTES.append("跳过判据 1i（取不到实时 PR head）")
-        return
+def check_no_present_tense_sha_binding() -> None:
+    """判据 1i（第 12 轮收口）：仓内登记文件**一律禁止**「现在时 + 40 位 SHA」绑定。
+
+    机制级根因（第 12 轮独立复核坐实）：仓内文件无法绑定「包含自身的那个 commit 的 SHA」
+    （自指哈希不可计算），且司仓代提交后候选 head 必然前移 ⇒ 席写在**仓内**证据文件里的
+    「now-tense head 绑定 = 被复核候选」立即变陈旧 ⇒ 自检判 FAIL、下一轮复核再判 FAIL。
+    ⇒ 仓内措辞一律改成**历史语境**（轮次 + 被复核候选 SHA + 已被后续提交取代），
+    now-tense 的 head 绑定只保留在 PR#18 正文与需求 Issue#19（GitHub 侧）。
+
+    本判据**对历史语境不设豁免**：命中数必须为 0。
+    """
     hits = 0
-    for name in ("report.md", "change_surface_attribution.md", "security_gate.log"):
+    for name in REGISTRATION_FILES:
         text = read(name)
-        for sha, sent in present_tense_head_claims(text):
-            if sha != live_head:
+        for sha, sent in present_tense_head_claims(text, honor_historical=False):
+            hits += 1
+            fail(
+                f"{name} 存在**仓内 now-tense head 绑定**（第 12 轮复核坐实的机制级缺陷）："
+                f"同一句里同时出现现在时标记与 40 位 SHA `{sha[:12]}…`"
+                f"（仓内一律禁用 now-tense 的 SHA 绑定措辞；改写为历史语境：轮次 + "
+                f"被复核候选 SHA + 「已被后续提交取代」；原文片段：…{sent}…）"
+            )
+        # 截断式 SHA 片段的同义 now-tense 绑定（例：「当前候选 head（实时回读）：`96af2f63e7af…`」）
+        # ⇒ 句中带**历史标记**者判为历史语境（轮次 / 已作废 / 复核候选 …），不计。
+        for sent in re.split(r"[。；\n]", text):
+            if not sent.strip():
+                continue
+            if not PRESENT_HEAD_MARKER_RE.search(sent):
+                continue
+            if HISTORICAL_MARKER_RE.search(sent):
+                continue
+            if not HEAD_WORD_RE.search(sent):
+                continue
+            for m in HEX_TOKEN_RE.finditer(sent):
                 hits += 1
                 fail(
-                    f"{name} 存在**现在时陈旧 head 绑定**：句子带现在时标记却绑定 "
-                    f"{sha[:12]}…，实时回读的 PR head = {live_head[:12]}…"
-                    f"（第十一轮独立复核坐实的同类缺陷；原文片段：…{sent}…）"
+                    f"{name} 存在**仓内 now-tense head 绑定（截断 SHA 片段形态）**"
+                    f"（第 12 轮复核坐实的同类缺陷）：同一句里同时出现现在时标记与 "
+                    f"十六进制片段 `{m.group(0)}`（仓内一律禁用 now-tense 的 SHA 绑定措辞；"
+                    f"原文片段：…{sent.strip()[:160]}…）"
                 )
     if hits == 0:
         NOTES.append(
-            f"三个登记文件均无「现在时 + 陈旧 head」绑定"
-            f"（现在时绑定 == 实时 head {live_head[:12]}…）✔"
+            f"{len(REGISTRATION_FILES)} 个仓内登记文件均**无**「现在时 + SHA（含截断片段）」绑定"
+            f"（命中数 = 0；now-tense head 绑定只保留在 PR#18 正文与 Issue#19）✔"
         )
 
 
@@ -297,6 +361,44 @@ def check_pr_body_head_binding(live_head: str | None, pr_body_file: str | None) 
     elif not bad and not bound:
         fail(
             f"PR#18 正文未把当前 head 绑定为实时回读值 {live_head[:12]}…（来源 {origin}）"
+        )
+
+
+def check_issue_body_head_binding(issue_body_file: str | None) -> None:
+    """判据 1l（软校验）：需求 Issue#19 正文是否绑定实时 head。
+
+    now-tense 的 head 绑定**只允许**出现在 PR#18 正文与 Issue#19（GitHub 侧）。
+    Issue 侧的改绑由司仓执行 ⇒ 本判据**只登记、不判 FAIL**（不参与退出码），
+    避免把「司仓未改绑 Issue」误判成本席的交付缺陷。
+    """
+    if issue_body_file:
+        p = Path(issue_body_file)
+        if not p.exists():
+            NOTES.append(f"跳过判据 1l（--issue-body-file 不存在：{p}）")
+            return
+        body = p.read_text(encoding="utf-8")
+        origin = f"file {issue_body_file}"
+    else:
+        r = subprocess.run(
+            ["gh", "api", "repos/bog5d/grill-to-spec/issues/19", "-q", ".body"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode != 0 or not r.stdout.strip():
+            NOTES.append("跳过判据 1l（gh 不可用，无法读取 Issue#19 正文）")
+            return
+        body = r.stdout
+        origin = "gh api repos/bog5d/grill-to-spec/issues/19 -q .body"
+    live = live_pr_head()
+    shas = SHA_RE.findall(body)
+    live_short = (live or "未知")[:12]
+    if live and live in shas:
+        NOTES.append(f"Issue#19 正文绑定实时 head {live_short}…（来源 {origin}）✔（软校验）")
+    else:
+        NOTES.append(
+            f"Issue#19 正文未绑定实时 head {live_short}…"
+            f"（来源 {origin}；**软校验，不参与退出码**：Issue 侧改绑由司仓执行）"
         )
 
 
@@ -641,6 +743,11 @@ def main() -> int:
         default=None,
         help="PR#18 正文的本地副本（默认用 gh api 实时回读）；用于离线复核/反向测试",
     )
+    ap.add_argument(
+        "--issue-body-file",
+        default=None,
+        help="需求 Issue#19 正文的本地副本（默认用 gh api 实时回读）；软校验用",
+    )
     args = ap.parse_args()
 
     print("CLEAR-03 证据集计数自检（只读）")
@@ -663,10 +770,12 @@ def main() -> int:
     check_pr2_evolution()
     print("[判据 4] PR#2 四产物演进链")
     live = live_pr_head()
-    print(f"[判据 1i] 现在时陈旧 head 拦截（实时回读 head = {live}）")
-    check_head_bindings(live)
+    print(f"[判据 1i] 仓内 now-tense SHA 绑定拦截（命中数必须 = 0；实时回读 head = {live}）")
+    check_no_present_tense_sha_binding()
     print("[判据 1j] PR#18 正文 head 绑定实时核对")
     check_pr_body_head_binding(live, args.pr_body_file)
+    print("[判据 1l] 需求 Issue#19 正文 head 绑定（软校验，不参与退出码）")
+    check_issue_body_head_binding(args.issue_body_file)
     print()
 
     for nline in NOTES:
