@@ -26,7 +26,7 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 | PR#12 `docs/AI_CAPABILITY_ROUTING.md` | PR#15 head `58c57f6b` | blob `e3c2fd00bf857124d61014fd315066f64f4c59ab` 两边**完全相同**（`raw/blob_compare_pr12_pr15.txt`） | 不重复合入；随 PR#15 一次进入 |
 | PR#12 `docs/CONSTRUCTION_INSTRUCTION.md` | PR#15 head `58c57f6b` | blob `dbcec9fbe3f3ceacc3898c905b975c9489d84f09` 两边**完全相同** | 同上 |
 | PR#12 `docs/DMYZ_ENGINEERING.md` | PR#15 head `58c57f6b` | blob `f51761ed6ec7add0a9bb22a75f3c102c6d2225cd` 两边**完全相同** | 同上 |
-| PR#12 `DMYZ.md`（V4.0 入口） | PR#15 `DMYZ.md`（V4.2 入口） | blob `f11d318e…` → `4216d852…`，**不等价**：V4.0 的「角色—最少加载规则」6 行对照表被压缩为角色要点段落 | 判 C（被取代）但登记**缺口 G1**；处置：不单独合入 PR#12，V4.0 对照表是否保留由 Owner 裁定 |
+| PR#12 `DMYZ.md`（V4.0 入口） | PR#15 `DMYZ.md`（V4.2 入口） | blob `f11d318e…` → `4216d852…`，**不等价**：V4.0 的「角色—最少加载规则」6 行对照表被压缩为角色要点段落 | 判 C（被取代）；**缺口 G1 已在第 17 轮按 Dot R16 裁定做最小直接继承补入**（见 §5.1），PR#12 仍不单独合入 |
 | PR#16 目标不变量与能力继承硬门 | 候选 `0ea3225`（merge commit，父 `1e704153` + `c465ff3d`） | 12 files changed, 226 insertions(+), 1 deletion(-)；新增 `docs/GOAL_INVARIANT_INHERITANCE.md`、`docs/INCIDENT-20261207-ARCHITECTURE-GOAL-DRIFT.md`、`scripts/check_goal_invariants.py`；`tests/test_check_gccseg.py` +51 行 | 已集成（候选，未生效） |
 | PR#17 六层目标锁定 + 十二项契约 | 候选 `1bf4def`（merge commit，父 `0ea3225` + `24490114`） | 11 files changed, 383 insertions(+), 3 deletions(-)；新增 `docs/GOAL_LOCK_V1.md`、`scripts/check_goal_lock.py`、`templates/GOAL_LOCK_CONTRACT.md`、`tests/test_goal_lock.py` | 已集成（候选，未生效）；CI 改动见缺口 G2 |
 | PR#15 DMYZ 统一入口 + 模型能力保留 | 候选 `4c68dc5`（merge commit，父 `1bf4def` + `58c57f6b`） | 14 files changed, 359 insertions(+), 0 deletions(-)；4 处冲突按**条款并集**解决，未删任一侧条款 | 已集成（候选，未生效） |
@@ -34,17 +34,17 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 | PR#10 黑盒封存 | main `1e704153` | `docs/BLACKBOX_SEALING.md` blob `62a3eeb9…` 在 main 与 PR#10 head 相同 | 已在发行线（A），候选在其上做**增量**（+2 行可选调用边界） |
 | PR#13 交付闭环 | main `1e704153` | `docs/DELIVERY_CLOSURE.md` blob `0e2831fd…` 同 | 已在发行线（A） |
 | PR#7 v3.8 目标对齐 | main `1e704153` | `GCCSEG.md`/`HARNESS.md`/`scripts/check_gccseg.py`/反例 fixture blob 同 main | 已在发行线（A）；候选在其上**追加**补充章节，未改既有分母 |
-| `policy/model-capability-no-degradation-20261201` 分支 | **无继承方** | 该分支 `docs/MODEL_CAPABILITY.md`、`templates/DMYZ_V4.1.md` 在 main 与 PR#15 中**均不存在**（`git rev-parse` MISSING） | 判 D：与 PR#15 主题重叠的**竞争候选**，需 Owner 裁定取舍（G4） |
+| `policy/model-capability-no-degradation-20261201` 分支 | 候选 `docs/MODEL_CAPABILITY_PRESERVATION.md`（七项中央原则） | 该分支 `docs/MODEL_CAPABILITY.md`、`templates/DMYZ_V4.1.md` 在 main 与 PR#15 中**均不存在**（`git rev-parse` MISSING）；独立监理实读结论：七原则、安全分层、裸模型对照与停止**同向** | **C（被完整继承）**：第 17 轮按 Dot R16 裁定保守保留候选侧现有表述，竞争分支**保持原样、不删除、不合并**；证据语义保留句补入候选侧（见 §5.2） |
 | `policy/cross-device-agent-dispatch-20261108` 分支 / PR#11 | 无继承方 | 内容不在 main | 判 B：留待后续专项（不混入本轮） |
 
 ## 3. 真实交付缺口清单
 
 | 编号 | 缺口（事实） | 影响 | 最小解法 | 所需授权对象 |
 |---|---|---|---|---|
-| G1 | PR#12 的 `DMYZ.md` V4.0「角色—最少加载规则」6 行对照表，在 PR#15 的 V4.2 版被压缩为要点段落（blob `f11d318e…`→`4216d852…`） | 角色→最少加载规则的映射不再逐字可查 | 若 Owner 要求保留，在合入 PR#15 时把 V4.0 对照表作为附录并入 `DMYZ.md`；否则在 `VERSION.md` 记录 V4.0→V4.2 的条目级取代关系 | Owner（内容取舍） |
+| G1 | PR#12 的 `DMYZ.md` V4.0「角色—最少加载规则」6 行对照表，在 PR#15 的 V4.2 版被压缩为要点段落（blob `f11d318e…`→`4216d852…`） | 角色→最少加载规则的映射不再逐字可查 | **第 17 轮已按 Dot R16 裁定完成最小直接继承**：在候选 `DMYZ.md` 新增「角色与最少加载的规则」小节（见 §5.1），未删改候选既有段落，未引入 V4.0 已被取代的旧机制 | 已闭合（不需 Owner 再判文字取舍） |
 | G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 隔离前合入本 PR 会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate.log` RUN A） | **本轮已隔离**：该文件在本 PR 改动面内被还原为基线内容（改动面计数 55 → 54，实测 `.github/` 命中数 = 0，同尺复跑 exit=0、`protected_touches` = []，见 `security_gate.log` RUN K）⇒ G2 对本 PR 不再构成阻塞；CI 挂接改动的授权仍留在 **PR#17** 的原授权门 | Owner（仅对 PR#17 的 CI 挂接） |
 | G3 | 下游司仓 `AGENTS.md` 只引用 main 的 `SCP-v3.8.md`/`HARNESS.md`/`BLACKBOX_SEALING.md`（第 7–8 行），**零处**引用新合入条款（`GOAL_LOCK_V1`/`GOAL_INVARIANT_INHERITANCE`/`MODEL_CAPABILITY_PRESERVATION`/`DMYZ`） | 下游权威入口尚未实际引用新条款 | 先由授权席把候选合入 main，再由下游席（唯一写者=cangjie-gm）在 `AGENTS.md` 增加引用行号并回读；本席只读不改下游仓 | Owner（合入）+ cangjie-gm 写者 |
-| G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | Owner 裁定：以 PR#15 为主并把该分支差异折成 PR，或明确封存该分支（不删分支） | Owner |
+| G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | **第 17 轮已按 Dot R16 裁定完成最小语义继承（判 C）**：候选 `docs/MODEL_CAPABILITY_PRESERVATION.md` 七项中央原则原样保留，仅补一条四要素证据语义保留句；竞争分支 `docs/MODEL_CAPABILITY.md` 与 `templates/DMYZ_V4.1.md` 保持原样、不删除、不合并（见 §5.2） | 已闭合（保守保留，不另立专项） |
 | G5 | PR#15/#16/#17 均未获独立语义评审、未合入 main；PR#17 仍以 PR#16 分支为 base | 新规范**尚未生效**，下游无法按“现行规范”引用 | 顺序：PR#16 独立评审→合入 main→PR#17 改基 main→复验→PR#15 独立评审→合入→回读 | Dot（独立评审）+ Owner（合入） |
 | G6 | ~~本席候选分支尚未推送远端~~ **已闭环**：司仓运行时已推送 `feat/CLEAR-03` 并开出 PR#18，候选可按 SHA 在 GitHub 取证 | —（本轮由司仓运行时闭环） | 已完成 |
 | G7 | `scripts/check_goal_invariants.py` 与 `scripts/check_goal_lock.py` 被 `README.md:67/71`、`SPEC_LIFECYCLE.md:53/54/60`、`docs/GOAL_INVARIANT_INHERITANCE.md:16`、`docs/GOAL_LOCK_V1.md:23` 引用为**规范检查器**，但 CI workflow 只直接调用 `scripts/check_gccseg.py` ⇒ 这两个 CLI **未被 CI 门禁直接调用**；**本轮隔离后**基线 CI 的发现模式为 `-p test_check_gccseg.py`，`tests/test_goal_lock.py` 不再被 CI 触发 ⇒ 连间接覆盖也一并失去（隔离前为 `-p 'test_*.py'` 间接覆盖） | 规范正文声明的检查器不在 CI 门禁里 ⇒ 声明与门禁不一致 | 把两个 CLI 加进 `.github/workflows/scp-harness-gate.yml` 的 step —— 但该文件属受保护路径（G2），**须 Owner 授权后由授权席执行**；本专项与司仓均未擅自改 CI | Owner |
@@ -64,3 +64,42 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 此前登记的哈希取自 `git show <commit> | shasum -a 256` —— **merge commit 的默认 `git show` 不含 patch**（只输出提交头），故那组值**不是 patch 的哈希**，无法用「patch SHA-256」复核 ⇒ 本轮逐条重算并改为本文件 §4 表内 5 行（4 个集成提交 + 合计行）的可复核口径。
 
 完整逐行增删：`raw/diff_summary.txt`。
+
+## 5. 第 17 轮最小继承登记（按独立监理 Dot R16 裁定收口；只做 G1 / G4 两件实质事）
+
+### 5.1 G1 · 最小直接继承（PR#12 `DMYZ.md` §1 六行对照表 → 候选 `DMYZ.md` 第 13–24 行）
+
+- **被继承方**：PR#12 的 `DMYZ.md`（未合并分支 `docs/dmyz-v4-unified-engineering`；head SHA 见 `raw/pr12.json` 的 `head.sha` 字段）。
+- **继承方**：本 PR 候选分支的 `DMYZ.md` 第 13–24 行「角色与最少加载的规则」（候选 head 以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 实时回读为准，仓内不写死）。
+- **逐行对照（等价性证据）**：
+
+| 原表行（PR#12 `DMYZ.md`） | 候选 `DMYZ.md` 对应行 | 等价性判定 |
+|---|---|---|
+| 第 9 行 Planner | 第 17 行 Planner | 角色名、最少加载项（`README.md`、`START_HERE.md`、`SCP-v3.8.md`）、实际行动三项逐项对应；规则文件名均为候选仓内真实存在的文件 |
+| 第 10 行 指令作者 | 第 18 行 指令作者 | 同上（`docs/CONSTRUCTION_INSTRUCTION.md` 在候选仓内存在） |
+| 第 11 行 Executor | 第 19 行 Executor | 同上（`SCP-v3.8.md`、`HARNESS.md` 在候选仓内存在） |
+| 第 12 行 Dispatcher | 第 20 行 Dispatcher | 同上（`docs/AI_CAPABILITY_ROUTING.md` 在候选仓内存在） |
+| 第 13 行 Reviewer | 第 21 行 Reviewer | 同上（`SCP-v3.8.md` 在候选仓内存在） |
+| 第 14 行 当前角色不变 | 第 22 行 当前角色不变 | 同上（仅必要上下文；不自动开新任务、不改仓、不扩大权限） |
+
+- **逐字保留的语义**（PR#12 `DMYZ.md` 第 16 行 → 候选 `DMYZ.md` 第 24 行，逐字一致）：
+
+  > 只输入“DMYZ”而当前AI没有该别名或可访问入口时，不能假装知道其内容；由已安装的快捷短语展开全文或按可访问权威入口恢复。快捷版应能在远端暂不可读时约束基本行为，但不可用来编造未读规则或事实。
+
+- **处置：C（被完整继承）+ 本段最小补入。**
+- **约束核验（可复核）**：
+  1. 只新增一个小节：候选 `DMYZ.md` 改动为 **13 行新增 / 0 行删除**（`git diff --numstat DMYZ.md` = `13	0`）；
+  2. 候选既有段落零删除零改写（V4.2 的散文式「角色执行与既有 V4.0 机制」四条原样保留）；
+  3. 未引入 PR#12 中已被 V4.2 取代的旧机制（V4.0 的旧任务分级、旧入口均未倒灌）；
+  4. 表内规则文件名均为候选仓内真实存在的文件（`README.md`、`START_HERE.md`、`SCP-v3.8.md`、`HARNESS.md`、`docs/CONSTRUCTION_INSTRUCTION.md`、`docs/AI_CAPABILITY_ROUTING.md`）。
+
+### 5.2 G4 · 最小语义继承（竞争分支 → 候选 `docs/MODEL_CAPABILITY_PRESERVATION.md`）
+
+- **被继承方**：分支 `policy/model-capability-no-degradation-20261201` 的 `docs/MODEL_CAPABILITY.md` 与 `templates/DMYZ_V4.1.md`（该分支内容不在 main 与 PR#15 中）。
+- **继承方**：候选 `docs/MODEL_CAPABILITY_PRESERVATION.md`。
+- **等价性证据**：七项中央原则（能力增强 / 约束分层 / 模型自主权 / 裸模型对照 / 业务质量优先 / 兼容模型演进 / 收益与停止）逐项存在于候选文档第 7–13 行；安全分层见第 8 行及「确定性规则与认知任务的边界」段（第 17–19 行）；裸模型对照与停止见第 10、13 行及「业务对照与停止 Gate」段（第 23 行）；独立监理实读裁定为**同向**。
+- **本轮动作（保守保留，不新建专项）**：
+  1. 候选 `docs/MODEL_CAPABILITY_PRESERVATION.md` 既有表述**零删除零改写**（`git diff --numstat` = `2	0`，2 行新增 = 1 个空行 + 1 句）；
+  2. 仅在第 25 行补一条四要素证据语义保留说明：「原始输出 / 评价者（须非作者）/ 评价时间 / 反例（失败案例）」，并与该文档第 27 行起的「验收状态分开记录」段同向（缺层写 UNKNOWN/BLOCKED），**不新增门槛**；
+  3. 竞争分支 `docs/MODEL_CAPABILITY.md` 与 `templates/DMYZ_V4.1.md` **保持原样、不删除、不合并**（本轮未触碰该分支）。
+- **处置：C（被完整继承）。**

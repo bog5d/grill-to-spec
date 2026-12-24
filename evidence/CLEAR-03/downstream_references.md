@@ -60,3 +60,54 @@ grep -rn "GOAL_LOCK_V1\|GOAL_INVARIANT_INHERITANCE\|MODEL_CAPABILITY_PRESERVATIO
 - `origin/main` HEAD = `1e7041534d2d4d258ea859ba6bd8c5664e29137a`，**不含** `DMYZ.md`、`docs/MODEL_CAPABILITY_PRESERVATION.md`、`docs/GOAL_INVARIANT_INHERITANCE.md`、`docs/GOAL_LOCK_V1.md`、`scripts/check_goal_lock.py`、`scripts/check_goal_invariants.py`（`git rev-parse origin/main:<path>` → MISSING，证据 `raw/blob_compare_pr12_pr15.txt` 同批命令）。
 - 现行（已生效）规范仍是：SCP v3.8 + `docs/DELIVERY_CLOSURE.md`（v3.8 交付补充）+ `docs/BLACKBOX_SEALING.md` + `docs/INCIDENT-20261014-GM-GOAL-DRIFT.md`，见 `VERSION.md` 与 `README.md`（main 版本）。
 - 本轮所有新条款一律标注为「候选 / 随独立评审与合入后生效」，未在任何入口宣称现行。
+
+## 4. 第 17 轮补登 · G3 真实下游采用路径（引用点定位 + 可核对路径）
+
+### 4.1 本轮新增/继承条款的仓内引用点（本轮只补入两条条款）
+
+- **条款 A** = 候选 `DMYZ.md` 第 13–24 行「角色与最少加载的规则」（表头第 15 行、表体第 17–22 行；第 24 行逐字保留「不可访问不得假装已读 / 不可编造未读规则」语义）。
+- **条款 B** = 候选 `docs/MODEL_CAPABILITY_PRESERVATION.md` 第 25 行「证据语义保留：原始输出 / 评价者（须非作者）/ 评价时间 / 反例（失败案例）」。
+
+仓内权威入口对这两条所属**文档**的引用点（实测行号）：
+
+| 入口文件 | 引用行号 | 引用的是哪一份文档 | 与本轮条款的关系 |
+|---|---|---|---|
+| `SCP-v3.8.md` | 76 | `docs/MODEL_CAPABILITY_PRESERVATION.md` | 条款 B 所在文档被规范正文引用 |
+| `HARNESS.md` | 49 | `docs/MODEL_CAPABILITY_PRESERVATION.md` | 同上 |
+| `GCCSEG.md` | 35 | `docs/MODEL_CAPABILITY_PRESERVATION.md` | 同上 |
+| `SPEC_LIFECYCLE.md` | 55 | `docs/MODEL_CAPABILITY_PRESERVATION.md` | 同上（该引用点由本席补齐） |
+| `SPEC_LIFECYCLE.md` | 56 | `DMYZ.md` | 条款 A 所在文档被入口引用（该引用点由本席补齐） |
+| `README.md` | 3 | `docs/MODEL_CAPABILITY_PRESERVATION.md` + `DMYZ.md` | 两条条款所属文档同时被引用 |
+| `START_HERE.md` | 3 | `DMYZ.md` + `docs/MODEL_CAPABILITY_PRESERVATION.md` | 同上 |
+| `VERSION.md` | 1 | `docs/MODEL_CAPABILITY_PRESERVATION.md` + `DMYZ.md` | 同上（并明示 candidate，not effective on main） |
+
+★ **诚实口径**：入口文件引用的是**文档**，不是本轮新增的具体行；条款 A / 条款 B 落在文档内的行号见本节开头。合并进 main 后，下游读者经由这些入口即可到达新增条款 —— 这属于「**引用点存在**」，**不等于**「真实业务使用已发生」。
+
+取证命令（可原样复跑）：
+```bash
+grep -n "MODEL_CAPABILITY_PRESERVATION\|DMYZ" SCP-v3.8.md HARNESS.md GCCSEG.md SPEC_LIFECYCLE.md README.md START_HERE.md VERSION.md
+sed -n '13,24p' DMYZ.md
+sed -n '25p' docs/MODEL_CAPABILITY_PRESERVATION.md
+```
+
+### 4.2 下游权威入口实测读数（只读，本轮未改下游仓）
+
+| 下游入口 | 实测读数 | 是否引用条款 A / 条款 B 所属文档 |
+|---|---|---|
+| 下游仓 `bog5d/cangjie-gm` 的 `AGENTS.md` 第 7 行 | 引用 main 的 `SCP-v3.8.md` 与 `HARNESS.md` | 否 |
+| 下游仓 `bog5d/cangjie-gm` 的 `AGENTS.md` 第 8 行 | 引用 main 的 `docs/BLACKBOX_SEALING.md` | 否 |
+| 下游仓 `bog5d/cangjie-gm` 的 `HARNESS.md` 第 13 行 | 引用 `bog5d/grill-to-spec/SCP-v3.8.md` + `HARNESS.md`（main） | 否 |
+| 下游仓 `bog5d/cangjie-gm` 全仓 `.md`（排除 `data/`）检索 `GOAL_LOCK_V1` / `GOAL_INVARIANT_INHERITANCE` / `MODEL_CAPABILITY_PRESERVATION` / `DMYZ` | **四个关键词各 0 命中** | **零处引用** |
+
+取证命令（只读，在下游仓根目录执行）：
+```bash
+grep -n "grill-to-spec\|SCP-v3.8\|HARNESS.md\|GCCSEG\|BLACKBOX" AGENTS.md
+grep -rn "GOAL_LOCK_V1\|GOAL_INVARIANT_INHERITANCE\|MODEL_CAPABILITY_PRESERVATION\|DMYZ" --include=*.md . | grep -v "^./data/"
+```
+
+### 4.3 生效状态与真实使用（G3 诚实标注）
+
+- 候选**未合入 main**（main 的 HEAD 以 `gh api repos/bog5d/grill-to-spec/commits/main -q .sha` 实时回读为准；实测口径见本文件 §3）⇒ 新增/继承条款**尚未生效**。
+- 下游权威入口对条款 A / 条款 B 所属文档的引用数 = **0**（见 §4.2）⇒ G3「真实下游采用」**未闭合**。
+- 第 6 项（正式合入 + 被权威入口实际引用）与第 7 项（正常入口真实使用）在本轮**仍为 UNKNOWN**：「引用点存在」不得写成「真实业务使用已发生」，不以模拟页、本地截图或施工自评替代真实使用记录。
+- 闭合路径（不需要 Owner 再判文字取舍）：独立监理对本候选出具签署 → 授权席按合规顺序把候选合入 main 并双回读 → 下游写者（唯一写者 = `cangjie-gm`）在 `AGENTS.md` / `HARNESS.md` 增加条款 A / 条款 B 的引用行并回读 ⇒ 才能产生第 6/7 项所需的「正式入口 + 真实引用 + 真实使用」证据。

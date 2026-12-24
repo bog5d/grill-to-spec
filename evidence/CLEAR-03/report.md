@@ -90,9 +90,51 @@
 ★ **门禁**：本轮改写后的内容再实跑一次同款门禁 ⇒ **RUN N**（exit=0，`staged_files=29`／`index_files=71`，与 RUN M 逐字段一致；原始输出见 `security_gate.log` 的 RUN N 段）。
 ★ **计数口径**：证据集规模 = **29 个文件**（机器可读哨兵 + 判据 1 每次机械复算）｜PR 改动面 = **54 个文件**｜安全门禁实跑 = **14 次**（RUN A–N）。
 
+## 第 17 轮（按独立监理 Dot R16 裁定收口）：实质变更、验证与遗留登记
+
+★ 本轮**只做三件实质事**（G1 最小直接继承 / G4 最小语义继承 / G3 真实下游采用路径），并如实登记第 17 轮返修单第 4 节的 6 条 findings；**未**为文字计数增删任何判据条数或历史段落。
+
+### 一、三件实质事
+
+1. **G1 最小直接继承**：候选 `DMYZ.md` 新增「角色与最少加载的规则」小节 —— 标题第 13 行、表头第 15 行、表体第 17–22 行（Planner / 指令作者 / Executor / Dispatcher / Reviewer / 当前角色不变 六行）、逐字保留语义第 24 行。继承来源 = PR#12 `DMYZ.md` 第 7–16 行（未合并分支）。约束核验：`git diff --numstat DMYZ.md` = `13	0`（只新增、零删除）；候选既有段落未删改；表内规则文件名均为候选仓内真实存在的文件（`README.md`、`START_HERE.md`、`SCP-v3.8.md`、`HARNESS.md`、`docs/CONSTRUCTION_INSTRUCTION.md`、`docs/AI_CAPABILITY_ROUTING.md`）。登记见 `inheritance.md` §5.1。
+2. **G4 最小语义继承**：候选 `docs/MODEL_CAPABILITY_PRESERVATION.md` 七项中央原则（第 7–13 行）原样保留、未改一字；仅在第 25 行补一条「原始输出 / 评价者（须非作者）/ 评价时间 / 反例（失败案例）」四要素证据语义保留句（`git diff --numstat` = `2	0`）；竞争分支 `docs/MODEL_CAPABILITY.md` 与 `templates/DMYZ_V4.1.md` 保持原样、不删除、不合并。登记见 `inheritance.md` §5.2。
+3. **G3 真实下游采用路径**：引用点定位与下游实测读数见 `downstream_references.md` §4 —— 条款 A（`DMYZ.md` 第 13–24 行）与条款 B（`docs/MODEL_CAPABILITY_PRESERVATION.md` 第 25 行）所属文档的仓内引用点为 `SCP-v3.8.md:76`、`HARNESS.md:49`、`GCCSEG.md:35`、`SPEC_LIFECYCLE.md:55`、`SPEC_LIFECYCLE.md:56`、`README.md:3`、`START_HERE.md:3`、`VERSION.md:1`；下游 `AGENTS.md` 第 7–8 行与 `HARNESS.md` 第 13 行**只引用 main 的既有规范**，四个新条款关键词（`GOAL_LOCK_V1` / `GOAL_INVARIANT_INHERITANCE` / `MODEL_CAPABILITY_PRESERVATION` / `DMYZ`）在下游 `.md` 中**各 0 命中** ⇒ G3 **未闭合**，第 6/7 项**仍为 UNKNOWN**（「引用点存在」≠「真实业务使用已发生」）。
+
+### 二、本轮实跑验证（命令 + 退出码）
+
+| 验证项 | 命令 | 结果 |
+|---|---|---|
+| 仓库本地全量单测 | `python3.11 -m unittest discover -s tests -p 'test_*.py' -v` | `Ran 37 tests` / `OK` / exit=0 |
+| 当前候选 workflow 实际发现模式的等价命令 | `python3.11 -m unittest discover -s tests -p test_check_gccseg.py` | `Ran 14 tests` / `OK` / exit=0 |
+| 证据集自检脚本 | `python3.11 evidence/CLEAR-03/tests/check_evidence_counts.py --base 1e7041534d2d4d258ea859ba6bd8c5664e29137a` | 结论 PASS / exit=0 |
+| 仓库自带安全门禁（代码候选面） | 克隆本席工作树 → 检出基线 → 应用候选 diff（排除 `evidence`）→ `git add -A` → `python3.11 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo --allow docs/ --allow scripts/ --allow tests/ --allow templates/ --allow DMYZ.md --allow GCCSEG.md --allow HARNESS.md --allow README.md --allow SCP-v3.8.md --allow SPEC_LIFECYCLE.md --allow START_HERE.md --allow VERSION.md` | `status=PASS` / `reasons=[]` / `staged_files=25` / `out_of_scope=[]` / `protected_touches=[]` / `secret_hits=[]` / `conflicts=0` / exit=0 |
+| 仓库自带安全门禁（证据层面） | 克隆本席工作树 → 检出基线 → `git read-tree HEAD` → 复制 `evidence/CLEAR-03` → `git add evidence` → `python3.11 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo2 --allow evidence/` | `status=PASS` / `reasons=[]` / `staged_files=29` / `out_of_scope=[]` / `protected_touches=[]` / `secret_hits=[]` / `conflicts=0` / exit=0 |
+
+★ 安全门禁本轮**未豁免**：受保护路径 `.github/` 的命中数仍为 0（本 PR 改动面不触碰该路径），凭据命中 0、越界路径 0、冲突 0。
+
+### 三、已如实登记、按 Dot R16 裁定本轮**不返修**的 6 条 findings
+
+第 17 轮返修单第 4 节所列 6 条均为**文字计数漂移**；按独立监理 Dot R16（2026-12-24T07:37:12Z）裁定「新 273 行证据自检不是任何原产品硬门，不继续为文字计数重派」，本轮**不返修**（未改 `security_gate.log` 的历史段落，未扩写 `evidence/CLEAR-03/tests/check_evidence_counts.py` 的判据条数）。**本段即为登记处**：
+
+| # | finding | 实测位置（可复核） | 本轮处置 |
+|---|---|---|---|
+| 1 | 第 3 项表格行仍以现在时把「当前最新实跑」指向 RUN M 段（实测末段为 RUN N） | `evidence/CLEAR-03/report.md` 第 34 行 | 登记，不返修 |
+| 2 | 第 3 项口径区分列表漏列 RUN N | `evidence/CLEAR-03/report.md` 第 34 行 | 登记，不返修 |
+| 3 | 门禁日志维护纪律段仍写「当前 = 13：…L/M」 | `evidence/CLEAR-03/security_gate.log` 第 271 行 | 登记，不返修 |
+| 4 | 门禁日志同段写「当前 = 13（RUN A–N）」自相矛盾（实测段头 14 个） | `evidence/CLEAR-03/security_gate.log` 第 341 行 | 登记，不返修 |
+| 5 | 证据索引未登记自检判据 1m / 1n / 1o | `evidence/CLEAR-03/report.md` 第 97 行起的证据索引表 | 登记，不返修 |
+| 6 | 自检脚本判据 1k 的匹配形态过窄 | `evidence/CLEAR-03/tests/check_evidence_counts.py` 第 235 行与第 671 行 | 登记，不返修 |
+
+复核命令：`grep -c '^===== RUN ' evidence/CLEAR-03/security_gate.log` = **14**（实测）；`grep -n '当前 = 13' evidence/CLEAR-03/security_gate.log` = 第 271、341 行（实测）。
+
+### 四、本轮**未做**与仍然 UNKNOWN / BLOCKED 的项
+
+- **未做**：合并 PR（forbidden_scope 明令禁止）⇒ 第 5 项仍为 **BLOCKED / UNKNOWN**；未自签独立 PASS ⇒ 第 4 项仍为 **BLOCKED / UNKNOWN**（须独立监理 Dot 按候选 head 出具签署）；未改下游仓（下游只读）⇒ 第 6/7 项仍为 **UNKNOWN**；未改 `.github/workflows/**`、未改生产·名册·台账·CI；未自行 commit / push（提交由司仓运行时 `artifacts.auto_commit` 执行）。
+- **最小下一步**：①独立监理对本候选出具绑定同一 head 的签署 → ②授权席按合规顺序把候选合入 main 并双回读（`ls-remote` + API）→ ③下游写者在 `AGENTS.md` / `HARNESS.md` 增加条款 A / 条款 B 的引用行并回读 ⇒ 才能产生第 6/7 项所需的「正式入口 + 真实引用 + 真实使用」证据。
+
 ## 真实交付缺口清单（摘要，详见 `inheritance.md` §3）
 
-G1 DMYZ V4.0 角色—最少加载规则对照表未逐字保留｜G2 PR#17 的 CI 改动属受保护路径（**本 PR 已隔离、不再构成阻塞；该改动的授权仍留在 PR#17 的原授权门**）｜G3 下游司仓入口零引用新条款｜G4 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 竞争未裁定｜G5 三条候选未获独立语义评审未入 main｜~~G6 候选分支未推送~~（已闭环：已推送为 PR#18）｜**G7（2026-12-24 独立复核席坐实）两个新随父 PR 集成的检查器 `scripts/check_goal_invariants.py` 与 `scripts/check_goal_lock.py` 被 `README.md:67/71`、`SPEC_LIFECYCLE.md:53/54/60`、`docs/GOAL_INVARIANT_INHERITANCE.md:16`、`docs/GOAL_LOCK_V1.md:23` 引用为规范检查器，但 CI workflow 只直接调用 `scripts/check_gccseg.py`，这两个 CLI **未被 CI 门禁直接调用**；**本轮隔离后**基线 CI 的发现模式为 `-p test_check_gccseg.py`，`tests/test_goal_lock.py` 不再被 CI 触发 ⇒ 连间接覆盖也一并失去（隔离前为 `-p 'test_*.py'` 间接覆盖）。阻塞点：规范正文声明的检查器不在 CI 门禁里。最小解法：把两个 CLI 加进 `.github/workflows/scp-harness-gate.yml` 的 step —— 但该文件属受保护路径（G2），**须 Owner 授权后由授权席执行**；本专项与司仓均未擅自改 CI。所需授权：Owner**。
+G1 DMYZ V4.0 角色—最少加载规则对照表未逐字保留 → **本轮已闭合**（最小直接继承补入候选 `DMYZ.md` 第 13–24 行，见 `inheritance.md` §5.1）｜G2 PR#17 的 CI 改动属受保护路径（**本 PR 已隔离、不再构成阻塞；该改动的授权仍留在 PR#17 的原授权门**）｜G3 下游司仓入口零引用新条款（**未闭合**：候选未入 main，引用点定位与下游实测读数见 `downstream_references.md` §4）｜G4 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 竞争 → **本轮已闭合**（判 C，保守保留 + 最小语义继承，见 `inheritance.md` §5.2）｜G5 三条候选未获独立语义评审未入 main｜~~G6 候选分支未推送~~（已闭环：已推送为 PR#18）｜**G7（2026-12-24 独立复核席坐实）两个新随父 PR 集成的检查器 `scripts/check_goal_invariants.py` 与 `scripts/check_goal_lock.py` 被 `README.md:67/71`、`SPEC_LIFECYCLE.md:53/54/60`、`docs/GOAL_INVARIANT_INHERITANCE.md:16`、`docs/GOAL_LOCK_V1.md:23` 引用为规范检查器，但 CI workflow 只直接调用 `scripts/check_gccseg.py`，这两个 CLI **未被 CI 门禁直接调用**；**本轮隔离后**基线 CI 的发现模式为 `-p test_check_gccseg.py`，`tests/test_goal_lock.py` 不再被 CI 触发 ⇒ 连间接覆盖也一并失去（隔离前为 `-p 'test_*.py'` 间接覆盖）。阻塞点：规范正文声明的检查器不在 CI 门禁里。最小解法：把两个 CLI 加进 `.github/workflows/scp-harness-gate.yml` 的 step —— 但该文件属受保护路径（G2），**须 Owner 授权后由授权席执行**；本专项与司仓均未擅自改 CI。所需授权：Owner**。
 
 ## 证据索引
 
