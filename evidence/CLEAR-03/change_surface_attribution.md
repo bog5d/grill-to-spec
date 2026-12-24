@@ -87,12 +87,14 @@ gh api repos/bog5d/grill-to-spec/commits/main -q .sha
 
 **为什么隔离**：安全门禁 `cangjie-gm/tools/repository_safety_gate.py` 对整面候选实跑判 `PROTECTED_PATH`（exit=2，见 `security_gate.log` RUN A）⇒ 该 CI 改动未获 Owner 授权前**不得**随本 PR 进入 main（缺口 G2）。按 Dot 在 R08 的指示「优先实施司仓已提出的隔离方案，待真实新 SHA 回读」，把该受保护路径改动**移出本 PR 的改动面**，使其回到 PR#17 的原授权门（PR#17 仍持有该改动，见 `inheritance.md` G2 行与 `inventory.md` 的 PR#17 行）。
 
-**怎么隔离（可机械复跑）**：把该文件还原为基线版本（`git show <base>:.github/workflows/scp-harness-gate.yml` 写回），即在本 PR 分支上**不做任何 CI 规则改动**。⇒ 改动面由 55 → **54** 个文件；`.github/` 命中数 = 0。
+**怎么隔离（可机械复跑）**：把该文件还原为基线版本（`git show <base>:.github/workflows/scp-harness-gate.yml` 写回），即在本 PR 分支上**不做任何 CI 规则改动**。⇒ 改动面由 55 → **54** 个文件；`.github/` 命中数 = 0（实测 `git diff --name-only 1e704153..HEAD | grep -c '^\.github/'` = 0）。
+★ **同源断言更正（2026-12-24 第 13 轮独立复核坐实）**：PR 正文与 `report.md` / `inheritance.md` / `security_gate.log` 曾写「PR head 与历史候选 `96af2f63e7af…` 之间**只差** `evidence/CLEAR-03/**` 的追加」—— 隔离提交改了 `.github/workflows/scp-harness-gate.yml`（还原为基线内容）后该断言**不再成立**：实测 `git diff --name-only 96af2f63e7af..HEAD` = 30 个路径 = 29 个 `evidence/CLEAR-03/` 文件 + 1 个 `.github/workflows/scp-harness-gate.yml`。
 
 **隔离后实测（同一门禁、同一把尺）**：
 
 * 代码候选面：RUN K（与 RUN A 同尺）→ 25 paths、`protected_touches` = []、status PASS、exit=0（原 RUN A 为 26 paths / PROTECTED_PATH / exit=2）。
-* 证据层：RUN L（与 RUN C–J 同尺）→ 29 files、status PASS、exit=0。
+* 证据层：RUN M（与 RUN C–J 同尺）→ 29 files、status PASS、exit=0。
+* **段头计数（2026-12-24 第 13 轮复核后实测）**：被复核候选 `dcb6512c…` 的 `security_gate.log` 实测 **12 个** `===== RUN <字母>` 段头（RUN A–I、K、L），且**没有任何 `RUN J` 段头**（第 12 轮返修的实跑段被误标为 `RUN L`，造成两个 `RUN L` 段头）⇒ 本轮把该段按其正文口径（“RUN J 相对 RUN I”）改标为 `RUN J`，并对改写后的内容复跑一次门禁续为 **RUN M** ⇒ 段头 **13 个**、字母唯一（A–M），可复跑命令 `grep -c '^===== RUN ' evidence/CLEAR-03/security_gate.log`。
 * CI 四步等价实跑（基线 workflow 的 4 个 step 在候选树上）：unittest `-p test_check_gccseg.py` → Ran 14 tests OK；valid fixture → exit 0；V3.8 正例 → exit 0；V3.8 负例 → exit 1（按预期失败）。
 
 ★ **诚实边界**：隔离只解决「本 PR 不得携带未授权的受保护路径改动」这一条；PR#17 的 CI 挂接改动仍需 Owner 授权（G2 未因隔离而关闭，只是回归 PR#17 的原授权门）。基线 workflow 的测试发现模式为 `-p test_check_gccseg.py`，故 `tests/test_goal_lock.py` 的单测不再被 CI 触发（缺口 G7 的间接覆盖随之失去，见 `inheritance.md` 的 G7 行）。

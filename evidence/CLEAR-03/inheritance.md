@@ -2,7 +2,7 @@
 
 - 基线：`1e7041534d2d4d258ea859ba6bd8c5664e29137a`（`origin/main` HEAD）
 - 候选（集成后代码候选）：`96af2f63e7af7dae24be257585dfbcf4023714a1`（PR#18 内集成提交）
-- 承载本证据集的提交：`96af2f63e7af…` 的后继（只追加 evidence/CLEAR-03/**，不改候选代码）；当前 PR head 以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 回读为准。
+- 承载本证据集的提交：历史代码候选 `96af2f63e7af…` 的后继（★ **历史语境更正**：原文写「只追加 evidence/CLEAR-03/**，不改候选代码」—— 受保护路径隔离提交把 `.github/workflows/scp-harness-gate.yml` 还原为基线内容后该断言**不再成立**；实测 `git diff --name-only 96af2f63e7af..HEAD` = 30 个路径 = 29 个 `evidence/CLEAR-03/` 文件 + 1 个 `.github/workflows/scp-harness-gate.yml`）；PR head 以 `gh api repos/bog5d/grill-to-spec/pulls/18 -q .head.sha` 回读为准（now-tense 的 head 绑定只保留在 PR#18 正文与需求 Issue#19）。
 - 候选分支 `feat/CLEAR-03` 已推送为 PR#18，**未合入 main**（main head 仍为 `1e704153…`）。
 - 集成 diff：`git diff --numstat` 见 `raw/diff_summary.txt`（26 files changed, **989 insertions(+), 4 deletions(-)**；全量 patch SHA-256 `ddeceac2dca521b3d2c7c56f7ecaf404d8f86f95651b0ac3242c581edffff03b`，可复核命令 `git diff 1e7041534d2d4d258ea859ba6bd8c5664e29137a 96af2f63e7af7dae24be257585dfbcf4023714a1 | shasum -a 256`）
 
@@ -42,7 +42,7 @@ PR#12 docs/dmyz-v4-unified-engineering  ──被 PR#15 取代──▶  （不�
 | 编号 | 缺口（事实） | 影响 | 最小解法 | 所需授权对象 |
 |---|---|---|---|---|
 | G1 | PR#12 的 `DMYZ.md` V4.0「角色—最少加载规则」6 行对照表，在 PR#15 的 V4.2 版被压缩为要点段落（blob `f11d318e…`→`4216d852…`） | 角色→最少加载规则的映射不再逐字可查 | 若 Owner 要求保留，在合入 PR#15 时把 V4.0 对照表作为附录并入 `DMYZ.md`；否则在 `VERSION.md` 记录 V4.0→V4.2 的条目级取代关系 | Owner（内容取舍） |
-| G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 隔离前合入本 PR 会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate.log` RUN A） | **本轮已隔离**：该文件在本 PR 改动面内被还原为基线内容（改动面计数 55 → 54，同尺复跑 exit=0、`protected_touches` = []，见 `security_gate.log` RUN K）⇒ G2 对本 PR 不再构成阻塞；CI 挂接改动的授权仍留在 **PR#17** 的原授权门 | Owner（仅对 PR#17 的 CI 挂接） |
+| G2 | PR#17 含 `.github/workflows/scp-harness-gate.yml` 改动（触发路径放宽 + 测试发现模式放宽），属仓库安全门禁的**受保护路径** | 隔离前合入本 PR 会被安全门禁判 `PROTECTED_PATH`（实测退出码 2，见 `security_gate.log` RUN A） | **本轮已隔离**：该文件在本 PR 改动面内被还原为基线内容（改动面计数 55 → 54，实测 `.github/` 命中数 = 0，同尺复跑 exit=0、`protected_touches` = []，见 `security_gate.log` RUN K）⇒ G2 对本 PR 不再构成阻塞；CI 挂接改动的授权仍留在 **PR#17** 的原授权门 | Owner（仅对 PR#17 的 CI 挂接） |
 | G3 | 下游司仓 `AGENTS.md` 只引用 main 的 `SCP-v3.8.md`/`HARNESS.md`/`BLACKBOX_SEALING.md`（第 7–8 行），**零处**引用新合入条款（`GOAL_LOCK_V1`/`GOAL_INVARIANT_INHERITANCE`/`MODEL_CAPABILITY_PRESERVATION`/`DMYZ`） | 下游权威入口尚未实际引用新条款 | 先由授权席把候选合入 main，再由下游席（唯一写者=cangjie-gm）在 `AGENTS.md` 增加引用行号并回读；本席只读不改下游仓 | Owner（合入）+ cangjie-gm 写者 |
 | G4 | 无 PR 分支 `policy/model-capability-no-degradation-20261201` 与 PR#15 主题重复但内容不同，且与 main 分叉（ahead 9 / behind 16） | 两套模型能力候选并存，未来会重复建设 | Owner 裁定：以 PR#15 为主并把该分支差异折成 PR，或明确封存该分支（不删分支） | Owner |
 | G5 | PR#15/#16/#17 均未获独立语义评审、未合入 main；PR#17 仍以 PR#16 分支为 base | 新规范**尚未生效**，下游无法按“现行规范”引用 | 顺序：PR#16 独立评审→合入 main→PR#17 改基 main→复验→PR#15 独立评审→合入→回读 | Dot（独立评审）+ Owner（合入） |
