@@ -424,7 +424,7 @@ verdict=FAIL，被复核候选 SHA `f5966de80457752af61ba605f062aafd881bc899`，
   `grep -nE "RUN E 仍是最[新]" evidence/CLEAR-03/security_gate.log` → **无输出**；
   `grep -n "当前最新实跑 = RUN J" evidence/CLEAR-03/security_gate.log` → 命中改写处（第 263 行；本文件另有多处历史段复述同一口径）；
   `grep -n "当前最新且有效的门禁实跑 = RUN J" evidence/CLEAR-03/security_gate.log` → 命中改写处（第 316 行）。
-★ `report.md` 第 3 项与「证据索引」行同步为**九次实跑（RUN A–I）**（见 `report.md`）。
+★ `report.md` 第 3 项与「证据索引」行**当前**同步为**十次实跑（RUN A–J）**（第十一轮当时为九次实跑 RUN A–I，属历史语境；见 `report.md`）。
 
 【缺陷 3 · medium｜NOTE G 宣称用检索式核对「当前 ＋ PR head」这个现在时短语无命中，实测同文件仍有 2 处命中】
 消解：NOTE G 的机械检索点已**改为与实测一致**的写法（第 343–348 行）：
