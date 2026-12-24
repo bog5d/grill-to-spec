@@ -161,11 +161,40 @@ exit=0
   ⇒ 该脚本在本轮首次运行时**如实报出 5 项 FAIL**（计数 28/54 尚未同步到新增文件后的 29/55），
   说明它**能真实检出漂移**（不是空跑恒绿）；本轮已按其报出的差额同步全部登记，第二次运行 PASS。
 
+===== RUN F: seat evidence artifacts only (evidence/CLEAR-03/**) — 2026-12-24 司仓按第十轮复核返修后的证据集内容实跑重生成 =====
+（第十轮独立复核返修：证据层正文与自检脚本均有改动，文件集合未变（仍 29 个）⇒ 本轮对**改动后的内容**再跑一次同款门禁，
+  证明新增正文/脚本**未引入**越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。）
+$ git clone --no-hardlinks <seat worktree> <scratch>/repo && git checkout 1e7041534d2d4d258ea859ba6bd8c5664e29137a
+$ git diff 1e704153 96af2f63 | git apply
+$ git checkout <HEAD_SHA=3e109ba…> -- evidence/ && git read-tree HEAD && git add evidence
+$ python3 <GM_REPO>/tools/repository_safety_gate.py --repo <scratch>/repo --allow evidence/
+{
+  "status": "PASS",
+  "reasons": [],
+  "snapshot": {
+    "branch": "DETACHED",
+    "staged_files": 29,
+    "staged_deletions": 0,
+    "head_files": 42,
+    "index_files": 71,
+    "out_of_scope": [],
+    "protected_touches": [],
+    "secret_hits": [],
+    "conflicts": 0
+  }
+}
+exit=0
+
+★ RUN F 相对 RUN E：**staged_files 29→29、index_files 71→71**，其余字段（status PASS / reasons [] /
+head_files 42 / out_of_scope [] / protected_touches [] / secret_hits [] / conflicts 0）**逐字不变**
+⇒ 第十轮返修新增的正文与自检脚本（判据 1h）**未引入**任何越界路径 / 受保护路径触碰 / 凭据命中 / 冲突。
+★ RUN A / RUN B 未重跑（其结论不受证据层**内容**变化影响：二者测的是**代码候选面**，非证据层面）。
+
 ===== NOTE F: 证据层计数判据升级（哨兵化）后的自检口径确认（2026-12-24 司仓） =====
 ★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN E 仍是最新实跑），
 而是记录**自检脚本判据 1 的口径修正**（不改门禁结论，只改"怎么读计数"）。
 ★ 段头刻意用 `NOTE F` 而非 `RUN F`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**，
-  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒等于真实门禁调用次数（当前 = 5：RUN A/B/C/D/E）。
+  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒等于真实门禁调用次数（当前 = 6：RUN A/B/C/D/E/F）。
 
 【修正 1 · 假 FAIL 根因（实测）】
 旧版判据 1b 用正则从**散文**里抓计数（`实测 **N 个文件**` / `证据产物 N 文件`）：
@@ -225,11 +254,11 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
 `git read-tree` / `git add` / 门禁调用）逐条不变，仅门禁脚本路径改为占位符。
 
 ===== NOTE G: 第十轮独立复核 FAIL 坐实的 3 条缺陷逐条消解 + 自检脚本新增「现在时陈旧计数」判据（2026-12-24 司仓） =====
-★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN E 仍是最新实跑），
+★ **本段不是一次新的门禁实跑**（证据集文件数未变，仍为 29 ⇒ RUN F 是最新实跑），
 而是记录**第十轮独立复核**（verdict=FAIL，reviewed_at=2026-12-23T23:51:11Z，被复核候选 SHA 21c53394…）
 坐实的 3 条缺陷的逐条消解，以及自检脚本新增判据 1h。
 ★ 段头用 `NOTE G` 而非 `RUN G`：自检脚本按 `===== RUN <字母>` 段头统计**实跑次数**，
-  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒为 5（RUN A–E），不虚增。
+  用 `NOTE` 前缀即不会被计入 ⇒ 实跑次数恒为 6（RUN A–F），不虚增。
 
 【缺陷 1 · medium｜`security_gate.log` 用**现在时断言**把当前 PR head 的证据集规模写成旧数字 27】
 消解：已把该句改为**历史语境**表述。旧数字 27 此后只出现在「RUN C 实跑当时所在提交」的实测语境里
@@ -269,16 +298,16 @@ RUN D / RUN E 的实跑命令（`git clone` / `git checkout` / `git diff` / `git
     （避免把「故意注入的漂移样本」误读成现状断言）。
 
 ★ **证据集规模仍为 29 个文件**（本轮只改已有文件正文 + 改自检脚本，未增删文件）
-⇒ RUN E 的 `staged_files=29` 仍是最新且有效的门禁实跑记录，**无需**重跑门禁；
+⇒ RUN F 的 `staged_files=29` 是最新且有效的门禁实跑记录（内容变更后已实跑重生成）；
   本轮自检脚本实跑输出（真实执行，判据 1h 已生效）：
     [判据 1] 证据集规模实测 = 29 个文件
     [判据 1h] 现在时陈旧计数拦截（散文现状叙述 == 实测）
       NOTE  security_gate.log staged_files=29 == 实测 29 ✔
       NOTE  report.md 计数哨兵 29 == 实测 29 ✔
       NOTE  change_surface_attribution.md 计数哨兵 29 == 实测 29 ✔
-      NOTE  security_gate.log 证据层实跑序列 [27, 28, 29] 单调不减且末位 == 实测 ✔
+      NOTE  security_gate.log 证据层实跑序列 [27, 28, 29, 29] 单调不减且末位 == 实测 ✔
       NOTE  散文中提及的门禁计数均可在门禁日志找到对应实跑记录 ✔
-      NOTE  正文门禁实跑次数 == 日志实跑 5 次 ✔
+      NOTE  正文门禁实跑次数 == 日志实跑 6 次 ✔
       NOTE  证据层三个登记文件均无本机绝对路径 ✔
       NOTE  三个登记文件均无「现在时 + 陈旧计数」断言（现在时计数均 == 实测 29）✔
       NOTE  PR 改动面登记 55 == 实测 55 ✔
