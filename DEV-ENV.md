@@ -75,7 +75,7 @@
 
 | Agent | 官方通道 | 产物 | 是否需重启 | 备注 |
 |---|---|---|---|---|
-| `hermes` | `rtk init -g --agent hermes` | `plugins/rtk-rewrite/__init__.py` + `config.yaml` 的 `plugins.enabled` | **否**（`pre_tool_call` 钩子） | 只改写 `terminal` 工具的 `command` 参数；`fail-open`；2 秒超时 |
+| `hermes` | `rtk init -g --agent hermes` | `plugins/rtk-rewrite/__init__.py` + `config.yaml` 的 `plugins.enabled` | ★ **不需重启 agent；但需重启本 profile 的 gateway 才生效**（`hermes_cli/plugins_activation.py` 明示「restart the gateway serving this profile to apply it」） | 只改写 `terminal` 工具的 `command` 参数；`fail-open`；2 秒超时。★ 重启 gateway 会打断在跑的 Agent ⇒ **必须排安全窗口** ⇒ 生效前状态只能是 `CHANNEL_ONLY` |
 | `codex` | `rtk init --codex`（**独立选项，非 `--agent` 值**） | `AGENTS.md` + `RTK.md` | **否** | 无 hook，改写走文件约定 |
 | `claude`（Claude Code） | `rtk init -g --agent claude` | hook + `RTK.md` + `settings.json` patch + `~/.claude/CLAUDE.md` | **是** | ⚠ `settings.json` 会被 patch ⇒ 须先留底；建议 `--no-patch` 手动接入 |
 | `cursor` | `rtk init -g --agent cursor` | Cursor hook | **是** | |
@@ -101,7 +101,7 @@
 ### 6.1 确定性检查（一条命令，可重复）
 
 ```bash
-rtk gain                 # 汇总节省
+rtk gain                 # 汇总节省（★ 全局累积口径，含接入前历史；不等于本方案新增）
 rtk gain --daily         # 按日
 rtk gain --all --format json   # ★ 回写权威仓库的数据源
 rtk session              # ★ 近期会话中的真实采用情况（adoption %）
@@ -246,6 +246,7 @@ daily[]: { date, commands, input_tokens, output_tokens, saved_tokens, ... }
 | 命令覆盖次数、覆盖命令分布 | ❌ 把 `rtk discover` 结果当 Agent 覆盖率（它只扫 Claude Code） |
 | 各设备与 Agent 的**接入状态**（四态） | ❌ 把"配置文件存在"当"已接入" |
 | 未覆盖的节省机会（`rtk discover`） | ❌ 把 INCONCLUSIVE / UNKNOWN 记为 PASS |
+| `rtk gain` 的**全局累积**读数（口径 = 设备上所有 RTK 使用，含本次接入**之前**的历史使用，如 Claude Code 等既有客户端） | ❌ 把全部节省记为**本方案新增**；❌ 把 `[warn] No hook installed` 状态下的读数当作「本设备 Agent 已接入」的证据 |
 
 ---
 
