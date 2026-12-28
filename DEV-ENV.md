@@ -183,10 +183,36 @@ Hermes 侧插件已创建且 `config.yaml` 已追加 `plugins.enabled`，**但�
 2. 「插件文件存在 + `config.yaml` 已启用」**不是**接入证据；
 3. 每次接入验收都必须跑本节的**新会话实测 + 日志字节旁证**双证。
 
+### 7.1.2 ★ 生效实测结果（2026-12-29，her-m2 profile）
+
+| 命令 | 经 hook | `rtk` 对照组 | 原生基线 |
+|---|---|---|---|
+| `git status` | **855 B / 22 行**（首行 `* <branch>...origin/<branch>`、次行 `~ Modified: N files`；原生标题全消失） | **855 B / 22 行**（md5 `0ef735137e893518113ad2052e5b1325`） | 1238 B / 30 行（md5 不同） |
+| `ls -la` | **794 B / 54 行**（塌缩为纯名称 + `2.4K`/`17.8K`） | **794 B / 54 行**（md5 `8a492d07048c40072d43a4aae7cd06a9`） | 3253 B / 57 行 |
+
+★ **判据强度排序（从硬到软）**：
+1. **md5 逐字节相等** —— hook 输出 == 显式 `rtk <cmd>` 对照组，且 ≠ 原生基线（最硬，不依赖行数或形态描述）；
+2. **rewriter 反证** —— `rtk rewrite "git status"` → `rtk git status`（rc=3，被插件接受）；`rtk rewrite "/usr/bin/git status"` → **空（rc=1，透传）** ⇒ 原生路径不被改写，排除「碰巧长得很像」；
+3. **形态** —— 首行 `* branch` + 次行 `~ Modified: N files`，原生段落标题消失；
+4. **统计侧证** —— `rtk gain` 的 `total_commands` / `total_saved` 增量（见 §7.1.3）。
+
+★ **★ `rtk hook-audit` 对 Hermes 插件路径结构性不适用**（实测：`RTK_HOOK_AUDIT=1 rtk hook-audit` 报 `No audit log found`；该日志由 **Claude Code hook** 写入，`pre_tool_call` 插件路径不写它）⇒ ★ **不得把「无 audit log」记为「接入失败」**，也不得声称审计已覆盖 Hermes。
+
+★ **注意 terminal 工具结果不回显 `command` 字段**（只有 `output` / `exit_code` / `error`）⇒ ★ **判据只能是 output 的形态/字节/md5 + `agent.log` 的字符计数**，不能靠「看命令回显」。
+
+### 7.1.3 ★ 归因切分（本方案的真实增量）
+
+| 时点 | `total_commands` | `total_saved`（估算） | 归属 |
+|---|---|---|---|
+| 接入前基线（2026-12-29 07:37 前） | 10,711 | 170,522,068 | **历史累积**（含 default profile 自 2026-05 起的使用） |
+| 接入后（her-m2 生效后） | **10,723（+12）** | **170,526,495（+4,427）** | ★ **本方案可归因增量**（her-m2 profile） |
+
+★ 官方口径：`bytes/4` 估算 ⇒ **百分比可靠、绝对值近似**；**+4,427 是命令输出压缩口径的估算 token，不是总 Token 节省、不是费用节省**。
+
 ### 7.2 「是否真的在用 RTK」的判定链（逐 Agent）
 
 1. **新会话实测**：在新起的会话里执行 `git status` / `ls -la`，看输出形态是否变为 RTK 紧凑形态（约 3 行摘要）而非原生全量（20–40 行、含 `Changes not staged for commit:` 等原生标题）。
-2. **官方审计**：`RTK_HOOK_AUDIT=1 rtk hook-audit` 有对应条目。
+2. **官方审计**：`RTK_HOOK_AUDIT=1 rtk hook-audit` 有对应条目。★ **对 Hermes `pre_tool_call` 插件路径结构性不适用**（见 §7.1.2）⇒ 该路径以①+③ 两证判定即可。
 3. **统计侧证**：`rtk gain --history` / `rtk session` 中出现该 Agent 的命令条目与 adoption 上升。
 4. ★ 三者至少**两项一致**才可标 `SUPPORTED`；只有"配置文件存在" ⇒ **不成立**。
 
@@ -203,7 +229,7 @@ Hermes 侧插件已创建且 `config.yaml` 已追加 `plugins.enabled`，**但�
 | Agent | 路径/来源 | 官方通道 | 本机接入 | 状态 |
 |---|---|---|---|---|
 | `hermes`（**default profile**） | `~/.hermes/hermes-agent/.hermes/bin/hermes` | ✔ `--agent hermes` | ★ **早已接入**：`~/.hermes/plugins/rtk-rewrite/`（`__init__.py` 2358 B + `plugin.yaml`，mtime **2026-05-22**）+ `~/.hermes/config.yaml` 的 `plugins.enabled` 已含 `rtk-rewrite`（config mtime 2026-12-19，**非本次新增**） | `SUPPORTED`（有在跑会话与累计统计为证）；★ **本 profile 的 gateway 已加载该插件** |
-| `hermes`（**her-m2 profile**） | 同上 | ✔ `--agent hermes` | **本次首次接入**（2026-12-29 07:37）：`~/.hermes/profiles/her-m2/plugins/rtk-rewrite/` + 本 profile `config.yaml` 追加 `plugins.enabled` | `CHANNEL_ONLY` → 待 §7.2 双证 + 新会话实测后可升 `SUPPORTED` |
+| `hermes`（**her-m2 profile**） | 同上 | ✔ `--agent hermes` | **本次首次接入并已验证生效**（2026-12-29 07:37 装 → 07:47 `reload-plugins` 零重启重载 → 07:5x 新会话实测生效） | ★ **`SUPPORTED`**（§7.2 三证链：①新会话实测形态+md5 逐字节相等+rewriter 反证 ✔ ③统计侧证 `gain` 命令数 +12 / 节省 +4,427 ✔；②`hook-audit` 对本路径**结构性不适用**） |
 | `codex` | `~/.npm-global/bin/codex` | ✔ `--codex`（AGENTS.md 路线，无需重启） | 未接入 | `CHANNEL_ONLY` |
 | `claude` | `~/.local/bin/claude` | ✔ `--agent claude` | 未接入（**需重启**） | `CHANNEL_ONLY` |
 | `cursor-agent` | `/opt/homebrew/bin/cursor-agent` | ✔ `--agent cursor` | 未接入（**需重启**） | `CHANNEL_ONLY` |
