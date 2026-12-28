@@ -163,6 +163,26 @@ rtk trust --list         # 受信项目过滤器清单
 ★ **已知失效模式（必须写入操作规范）**：`rtk curl` 会做 **auto-JSON detection + schema output** ⇒ 需要**完整 JSON 字段**的场景会被失真压缩。
 ★ **`rtk bypass` 在本机 0.40.0 不可用**（实测 `rtk bypass git status` 返回 `[rtk: No such file or directory (os error 2)]`，0 行）⇒ **需要完整原文时只能改用原生命令**，不得依赖 bypass。
 
+### 7.1.1 ★ 已实测的反例：配置就位 ≠ hook 生效（Hermes，2026-12-24）
+
+Hermes 侧插件已创建且 `config.yaml` 已追加 `plugins.enabled`，**但新会话实测 hook 未生效**，硬证据如下：
+
+| 观察点 | terminal 工具实收 | 手跑 RTK 对照 |
+|---|---|---|
+| `git status` | **1201 B / 29 行**，含原生段落标题 `Changes not staged for commit:` / `Untracked files:` | `rtk git status` = **828 B / 21 行**，首行 `* branch...origin/branch`、次行 `~ Modified: 8 files` |
+| `ls -la` | **3253 B / 57 行**完整长格式（`total 520` + 权限位 + 全部条目） | `rtk ls -la` = **794 B / 54 行**压缩清单 |
+
+★ **独立旁证（不依赖被测对象自述）**：Hermes 自身日志 `~/.hermes/profiles/<profile>/logs/agent.log` 记录该两次调用为
+`tool terminal completed (0.12s, 1301 chars)` 与 `(0.06s, 3353 chars)` ⇒ 该长度 = **含 JSON 外壳的原生长度**（1201+约100 / 3253+约100）；
+若被改写应为约 928 / 894 字符 ⇒ **证明执行的是原生 `git`/`ls`，不是 RTK**。
+
+★ **根因**：插件**并非热加载** —— `hermes_cli/plugins_activation.py` 明示「Only the saved config changed; **restart the gateway serving this profile to apply it**」。
+
+★ **结论（写入验收纪律）**：
+1. Hermes 接入在 gateway 重启前**只能标 `CHANNEL_ONLY`**，**不得标 `SUPPORTED`**；
+2. 「插件文件存在 + `config.yaml` 已启用」**不是**接入证据；
+3. 每次接入验收都必须跑本节的**新会话实测 + 日志字节旁证**双证。
+
 ### 7.2 「是否真的在用 RTK」的判定链（逐 Agent）
 
 1. **新会话实测**：在新起的会话里执行 `git status` / `ls -la`，看输出形态是否变为 RTK 紧凑形态（约 3 行摘要）而非原生全量（20–40 行、含 `Changes not staged for commit:` 等原生标题）。
@@ -182,7 +202,8 @@ rtk trust --list         # 受信项目过滤器清单
 
 | Agent | 路径/来源 | 官方通道 | 本机接入 | 状态 |
 |---|---|---|---|---|
-| `hermes` | `~/.hermes/hermes-agent/.hermes/bin/hermes` | ✔ `--agent hermes` | **已接入（本次试点）**：`plugins/rtk-rewrite/__init__.py`（2358 B, 0600）+ `config.yaml` 追加 `plugins.enabled` | `CHANNEL_ONLY`→待 §7.2 双证后可升 `SUPPORTED` |
+| `hermes`（**default profile**） | `~/.hermes/hermes-agent/.hermes/bin/hermes` | ✔ `--agent hermes` | ★ **早已接入**：`~/.hermes/plugins/rtk-rewrite/`（`__init__.py` 2358 B + `plugin.yaml`，mtime **2026-05-22**）+ `~/.hermes/config.yaml` 的 `plugins.enabled` 已含 `rtk-rewrite`（config mtime 2026-12-19，**非本次新增**） | `SUPPORTED`（有在跑会话与累计统计为证）；★ **本 profile 的 gateway 已加载该插件** |
+| `hermes`（**her-m2 profile**） | 同上 | ✔ `--agent hermes` | **本次首次接入**（2026-12-29 07:37）：`~/.hermes/profiles/her-m2/plugins/rtk-rewrite/` + 本 profile `config.yaml` 追加 `plugins.enabled` | `CHANNEL_ONLY` → 待 §7.2 双证 + 新会话实测后可升 `SUPPORTED` |
 | `codex` | `~/.npm-global/bin/codex` | ✔ `--codex`（AGENTS.md 路线，无需重启） | 未接入 | `CHANNEL_ONLY` |
 | `claude` | `~/.local/bin/claude` | ✔ `--agent claude` | 未接入（**需重启**） | `CHANNEL_ONLY` |
 | `cursor-agent` | `/opt/homebrew/bin/cursor-agent` | ✔ `--agent cursor` | 未接入（**需重启**） | `CHANNEL_ONLY` |
@@ -195,6 +216,18 @@ rtk trust --list         # 受信项目过滤器清单
 | `opencode` | 未安装 | ✔ `--opencode` | 未安装 | `CHANNEL_ONLY` |
 | `dsh` | 未安装 | ✘ | — | `UNSUPPORTED` |
 | `mcode` | ★ 曾存在于 `~/.npm-global/bin/mcode`（2026-12-24 早间实测可响应），**同日晚间已消失** | ✘ | — | `UNKNOWN`（★ 环境漂移实例，见 §9） |
+
+★ **★ 重要更正（2026-12-29 复核）**：本文件早期版本称「全机没有 `rtk-rewrite`，`rtk discover` 的『Hermes plugin is installed』提示不成立」——**该结论错误**，原因是核查时只扫了 `~/.hermes/profiles/*/plugins/`，**漏了 root home `~/.hermes/plugins/`**。实测 `~/.hermes/plugins/rtk-rewrite/` 存在且 mtime 为 **2026-05-22** ⇒ **default profile 的 Hermes 自 5 月起即已接入 RTK**，`rtk discover` 的提示**属实**，且 `rtk gain` 的累计统计中**很大一部分来自 default profile**（这正是 §10.3 归因边界必须写清的原因）。
+
+★ **插件发现的作用域（务必区分）**：Hermes 插件存在**两个位置** —— root home `~/.hermes/plugins/`（default profile 等共用）与 profile home `~/.hermes/profiles/<profile>/plugins/`（profile 私有）。`herm-2` 这类 served secondary 的 profile，其插件需由 **root gateway** 按 profile scope 发现 ⇒
+- 校验是否真接入，必须**同时**查 root home 与该 profile home 两处；
+- 启用新插件后，可经 control socket 的 **`reload-plugins`** verb（= `discover_plugins(force=True)`）**强制重发现而无需重启 gateway**：
+  ```python
+  from gateway.control_socket import reload_gateway_plugins
+  reload_gateway_plugins(Path("~/.hermes"), profile_home=Path("~/.hermes/profiles/<profile>"))
+  ```
+  实测返回 `{"reloaded": true, ..., "plugins": [...含 rtk-rewrite...]}` ⇒ **25 个在跑的 hermes 进程零中断** ★（对比：重启 gateway 会打断在施工的 Agent ⇒ 优先用重载）。
+★ **但已打开的会话不会重新注册 `pre_tool_call` 钩子** ⇒ ★ **重载后仍须开新会话才能验证生效**。
 
 ★ **官方 0.40.0 子命令（76 个，全量）**：`ls tree read smart git gh glab aws psql pnpm err test json deps env find diff log dotnet docker kubectl summary grep init wget wc gain cc-economics config jest vitest prisma tsc next lint prettier format playwright cargo npm npx curl discover session telemetry learn run proxy pipe trust untrust verify ruff pytest mypy rake rubocop rspec pip go gt golangci-lint gradlew hook-audit rewrite hook help`
 
